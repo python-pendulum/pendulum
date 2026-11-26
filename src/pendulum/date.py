@@ -165,7 +165,7 @@ class Date(FormattableMixin, date):
         """
         Checks if the passed in date is the same day as the instance current day.
         """
-        return self == dt
+        return (self.year, self.month, self.day) == (dt.year, dt.month, dt.day)
 
     def is_anniversary(self, dt: date | None = None) -> bool:
         """

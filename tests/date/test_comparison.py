@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import datetime
 
 import pendulum
 
@@ -238,6 +239,16 @@ def test_is_same_day():
     assert dt1.is_same_day(dt3)
     assert dt1.is_same_day(dt4)
     assert not dt1.is_same_day(dt5)
+
+
+def test_is_same_day_with_datetime():
+    d = pendulum.Date(2015, 5, 28)
+
+    assert d.is_same_day(datetime(2015, 5, 28, 10))
+    assert d.is_same_day(pendulum.datetime(2015, 5, 28, 10))
+    assert d.is_same_day(pendulum.datetime(2015, 5, 28, 0, tz="Europe/Paris"))
+    assert not d.is_same_day(datetime(2015, 5, 29, 10))
+    assert not d.is_same_day(pendulum.datetime(2015, 5, 29, 10))
 
 
 def test_comparison_to_unsupported():
