@@ -53,7 +53,7 @@ def test_subseconds():
     interval = pendulum.interval(
         start=start_date, end=start_date.add(microseconds=123456)
     )
-    assert interval.in_words() == "0.12 second"
+    assert interval.in_words() == "0.12 seconds"
 
 
 def test_subseconds_with_seconds():
