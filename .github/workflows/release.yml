@@ -72,7 +72,7 @@ jobs:
 
       - name: build free-threaded wheels
         uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # v1.49.4
-        if: ${{ !contains(matrix.interpreter || '', 'pypy') }}
+        # These CPython builds are independent of the regular step's PyPy interpreters.
         with:
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
