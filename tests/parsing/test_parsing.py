@@ -684,6 +684,26 @@ def test_invalid():
         parse(text)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "12:30.5",
+        "12:30,5",
+        "2016:12:26 15:45.5",
+        "T12,5",
+        "1230,5",
+        "2016-10-06T12,5",
+        "2016-10-06T12:30.5",
+        "20161006T1230,5",
+    ],
+)
+def test_fraction_without_seconds_is_invalid(text):
+    # A decimal fraction after the hour or minute must not be read
+    # as a fraction of a second
+    with pytest.raises(ParserError):
+        parse(text)
+
+
 def test_parse_empty_string():
     with pytest.raises(ParserError):
         parse("")

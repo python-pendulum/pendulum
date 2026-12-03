@@ -179,6 +179,10 @@ def _parse_common(text: str, **options: Any) -> datetime | date | time:
     # Grabbing subseconds, if any
     microsecond = 0
     if m.group("subsecondsection"):
+        if not m.group("second"):
+            # Decimal fractions of hours or minutes are not supported
+            raise ParserError("Invalid time string")
+
         # Limiting to 6 chars
         subsecond = m.group("subsecond")[:6]
 

@@ -226,6 +226,10 @@ def parse_iso8601(
 
     # Grabbing subseconds, if any
     if m.group("subsecondsection"):
+        if not m.group("second"):
+            # Decimal fractions of hours or minutes are not supported
+            raise ParserError("Invalid ISO 8601 time part")
+
         # Limiting to 6 chars
         subsecond = m.group("subsecond")[:6]
 
