@@ -347,6 +347,8 @@ impl<'a> Parser<'a> {
                 }
                 Err(error) => return Err(error),
             }
+        } else if self.end() {
+            // Year only (YYYY): month and day keep their default of 1
         } else {
             /*
             Month and day in compact format (MMDD) or ordinal date (DDD)
