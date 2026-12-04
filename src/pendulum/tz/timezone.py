@@ -99,9 +99,18 @@ class Timezone(zoneinfo.ZoneInfo, PendulumTimezone):
         return cls.from_file(io.BytesIO(data), key=key)
 
     def __eq__(self, other: object) -> bool:
-        return isinstance(other, Timezone) and self.key == other.key
+        if not isinstance(other, Timezone):
+            return False
+        if self.key is None or other.key is None:
+            # Keyless instances (built via from_file) have no name to compare,
+            # so fall back to the raw TZif bytes: two different zones must not
+            # compare equal just because neither has a key.
+            return self.key == other.key and self._file_bytes == other._file_bytes
+        return self.key == other.key
 
     def __hash__(self) -> int:
+        if self.key is None:
+            return hash((Timezone, self._file_bytes))
         return hash((Timezone, self.key))
 
     @property
