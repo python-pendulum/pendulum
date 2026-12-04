@@ -127,6 +127,14 @@ def test_parse_interval() -> None:
     assert interval.end.offset == 0
 
 
+def test_parse_interval_of_years() -> None:
+    interval = pendulum.parse("2016/2017")
+
+    assert isinstance(interval, pendulum.Interval)
+    assert interval.start == pendulum.date(2016, 1, 1)
+    assert interval.end == pendulum.date(2017, 1, 1)
+
+
 def test_parse_now() -> None:
     assert pendulum.parse("now").timezone_name == "UTC"
     assert (

@@ -18,6 +18,7 @@ except ImportError:
 @pytest.mark.parametrize(
     ["text", "expected"],
     [
+        ("2016", date(2016, 1, 1)),
         ("2016-10", date(2016, 10, 1)),
         ("2016-10-06", date(2016, 10, 6)),
         # Ordinal date
