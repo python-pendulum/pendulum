@@ -300,7 +300,7 @@ class DateTime(datetime.datetime, Date):
         return self.offset == 0
 
     def is_dst(self) -> bool:
-        return self.dst() != datetime.timedelta()
+        return bool(self.dst())
 
     def get_offset(self) -> int | None:
         utcoffset = self.utcoffset()

@@ -136,6 +136,11 @@ def test_is_dst():
     assert pendulum.datetime(2012, 7, 1, tz="America/Toronto").is_dst()
 
 
+def test_is_dst_naive():
+    assert not pendulum.naive(2012, 1, 1).is_dst()
+    assert not pendulum.naive(2012, 7, 1).is_dst()
+
+
 def test_offset_with_dst():
     assert pendulum.datetime(2012, 1, 1, tz="America/Toronto").offset == -18000
 
