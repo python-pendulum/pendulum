@@ -67,6 +67,27 @@ def test_parse_time_preserves_offset(offset: str, tz: str) -> None:
     assert parsed.utcoffset() == expected.utcoffset()
 
 
+@pytest.mark.parametrize("offset", ["+05:30", "-03:45", "-00:30", "+00:00", "Z"])
+def test_parse_exact_time_preserves_offset(offset: str) -> None:
+    expected = datetime.time.fromisoformat(
+        f"20:12:05.123456{offset.replace('Z', '+00:00')}"
+    )
+
+    parsed = pendulum.parse(f"20:12:05.123456{offset}", exact=True, tz="Europe/Paris")
+
+    assert isinstance(parsed, pendulum.Time)
+    assert_time(parsed, 20, 12, 5, 123456)
+    assert parsed.utcoffset() == expected.utcoffset()
+
+
+def test_parse_exact_time_without_offset_stays_naive() -> None:
+    parsed = pendulum.parse("20:12:05.123456", exact=True, tz="Europe/Paris")
+
+    assert isinstance(parsed, pendulum.Time)
+    assert_time(parsed, 20, 12, 5, 123456)
+    assert parsed.tzinfo is None
+
+
 def test_parse_exact() -> None:
     text = "2016-10-16T12:34:56.123456+01:30"
 
