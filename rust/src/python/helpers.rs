@@ -1,5 +1,4 @@
 #![allow(clippy::useless_conversion)]
-use std::cmp::Ordering;
 
 use pyo3::{
     prelude::*,
@@ -332,29 +331,16 @@ pub fn precise_diff<'py>(
         let days_in_month =
             DAYS_PER_MONTHS[usize::from(helpers::is_leap(dtinfo2.year))][dtinfo2.month as usize];
 
-        match day_diff.cmp(&(days_in_month - days_in_last_month)) {
-            Ordering::Less => {
-                // We don't have a full month, we calculate days
-                if days_in_last_month < dtinfo1.day {
-                    day_diff += dtinfo1.day;
-                } else {
-                    day_diff += days_in_last_month;
-                }
-            }
-            Ordering::Equal => {
-                // We have exactly a full month
-                // We remove the days difference
-                // and add one to the months difference
-                day_diff = 0;
-                month_diff += 1;
-            }
-            Ordering::Greater => {
-                // We have a full month
-                day_diff += days_in_last_month;
-            }
+        if dtinfo2.day == days_in_month && day_diff == dtinfo2.day - dtinfo1.day {
+            // dt2 is the last day of its month and the time of day did not
+            // borrow a day, so adding the months to dt1 is clamped to dt2
+            day_diff = 0;
+        } else {
+            // We don't have a full month, we count the days from dt1 moved
+            // to the previous month, clamped to that month's length
+            day_diff += dtinfo1.day.max(days_in_last_month);
+            month_diff -= 1;
         }
-
-        month_diff -= 1;
     }
 
     if month_diff < 0 {

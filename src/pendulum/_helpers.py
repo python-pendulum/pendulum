@@ -272,23 +272,15 @@ def precise_diff(
         days_in_last_month = DAYS_PER_MONTHS[leap][month]
         days_in_month = DAYS_PER_MONTHS[int(is_leap(d2.year))][d2.month]
 
-        if d_diff < days_in_month - days_in_last_month:
-            # We don't have a full month, we calculate days
-            if days_in_last_month < d1.day:
-                d_diff += d1.day
-            else:
-                d_diff += days_in_last_month
-        elif d_diff == days_in_month - days_in_last_month:
-            # We have exactly a full month
-            # We remove the days difference
-            # and add one to the months difference
+        if d2.day == days_in_month and d_diff == d2.day - d1.day:
+            # d2 is the last day of its month and the time of day did not
+            # borrow a day, so adding the months to d1 is clamped to d2
             d_diff = 0
-            m_diff += 1
         else:
-            # We have a full month
-            d_diff += days_in_last_month
-
-        m_diff -= 1
+            # We don't have a full month, we count the days from d1 moved
+            # to the previous month, clamped to that month's length
+            d_diff += max(d1.day, days_in_last_month)
+            m_diff -= 1
 
     if m_diff < 0:
         m_diff += 12
