@@ -86,6 +86,33 @@ def test_precise_diff() -> None:
     assert_diff(diff, days=6, hours=0)
 
 
+@pytest.mark.parametrize(
+    "dt1, dt2, expected",
+    [
+        # Adding the months to dt1 is clamped to the last day of dt2's month
+        (datetime(2024, 2, 29), datetime(2025, 2, 28), {"years": 1}),
+        (datetime(2019, 8, 30), datetime(2020, 2, 29), {"months": 6}),
+        (datetime(2023, 1, 31), datetime(2023, 4, 30), {"months": 3}),
+        (datetime(2023, 1, 31, 12), datetime(2023, 2, 28, 12), {"months": 1}),
+        # The time of day borrows a day, so the month is not complete
+        (
+            datetime(2023, 1, 31, 12),
+            datetime(2023, 2, 28, 6),
+            {"days": 27, "hours": 18},
+        ),
+        # Not month ends, the difference in month lengths is a coincidence
+        (datetime(2024, 1, 3), datetime(2024, 2, 1), {"days": 29}),
+        (datetime(2023, 1, 4), datetime(2023, 2, 1), {"days": 28}),
+        (datetime(2020, 5, 12), datetime(2020, 6, 11), {"days": 30}),
+    ],
+)
+def test_precise_diff_month_end(
+    dt1: datetime, dt2: datetime, expected: dict[str, int]
+) -> None:
+    assert_diff(precise_diff(dt1, dt2), **expected)
+    assert_diff(precise_diff(dt2, dt1), **{k: -v for k, v in expected.items()})
+
+
 def test_precise_diff_timezone() -> None:
     paris = pendulum.timezone("Europe/Paris")
     toronto = pendulum.timezone("America/Toronto")
