@@ -38,3 +38,27 @@ def test_deepcopy(duration, expected) -> None:
 
     assert copied_duration == duration
     assert_duration(copied_duration, **expected)
+
+
+@pytest.mark.parametrize(
+    "duration",
+    [
+        pendulum.duration(milliseconds=-200),
+        -pendulum.duration(milliseconds=200),
+        -pendulum.duration(days=1, hours=3),
+        -pendulum.duration(weeks=2, seconds=5),
+        pendulum.duration(days=2, minutes=7),
+        pendulum.duration(years=1, months=2, days=3),
+    ],
+)
+def test_days_property_is_consistent_with_seconds_and_microseconds(
+    duration: pendulum.Duration,
+) -> None:
+    # Regression test for https://github.com/sdispater/pendulum/issues/602
+    # days, seconds and microseconds must describe the same duration as
+    # total_seconds(), including for negative durations, so that consumers
+    # that rebuild a delta from the three attributes (like pandas) get the
+    # correct value.
+    total = duration.days * 86400 + duration.seconds + duration.microseconds / 1e6
+
+    assert total == duration.total_seconds()
