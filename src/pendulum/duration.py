@@ -170,11 +170,9 @@ class Duration(timedelta):
     def weeks(self) -> int:
         return self._weeks
 
-    if PYPY:
-
-        @property
-        def days(self) -> int:
-            return self._years * 365 + self._months * 30 + self._days
+    @property
+    def days(self) -> int:
+        return self._years * 365 + self._months * 30 + self._days
 
     @property
     def remaining_days(self) -> int:
