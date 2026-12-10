@@ -206,7 +206,7 @@ pub fn precise_diff<'py>(
             if dtinfo1.second < 0 {
                 dtinfo1.second += 60;
                 dtinfo1.minute -= 1;
-            } else if dtinfo1.second > 60 {
+            } else if dtinfo1.second >= 60 {
                 dtinfo1.second -= 60;
                 dtinfo1.minute += 1;
             }
@@ -214,7 +214,7 @@ pub fn precise_diff<'py>(
             if dtinfo1.minute < 0 {
                 dtinfo1.minute += 60;
                 dtinfo1.hour -= 1;
-            } else if dtinfo1.minute > 60 {
+            } else if dtinfo1.minute >= 60 {
                 dtinfo1.minute -= 60;
                 dtinfo1.hour += 1;
             }
@@ -222,7 +222,7 @@ pub fn precise_diff<'py>(
             if dtinfo1.hour < 0 {
                 dtinfo1.hour += 24;
                 dtinfo1.day -= 1;
-            } else if dtinfo1.hour > 24 {
+            } else if dtinfo1.hour >= 24 {
                 dtinfo1.hour -= 24;
                 dtinfo1.day += 1;
             }
@@ -251,7 +251,7 @@ pub fn precise_diff<'py>(
             if dtinfo2.second < 0 {
                 dtinfo2.second += 60;
                 dtinfo2.minute -= 1;
-            } else if dtinfo2.second > 60 {
+            } else if dtinfo2.second >= 60 {
                 dtinfo2.second -= 60;
                 dtinfo2.minute += 1;
             }
@@ -259,7 +259,7 @@ pub fn precise_diff<'py>(
             if dtinfo2.minute < 0 {
                 dtinfo2.minute += 60;
                 dtinfo2.hour -= 1;
-            } else if dtinfo2.minute > 60 {
+            } else if dtinfo2.minute >= 60 {
                 dtinfo2.minute -= 60;
                 dtinfo2.hour += 1;
             }
@@ -267,7 +267,7 @@ pub fn precise_diff<'py>(
             if dtinfo2.hour < 0 {
                 dtinfo2.hour += 24;
                 dtinfo2.day -= 1;
-            } else if dtinfo2.hour > 24 {
+            } else if dtinfo2.hour >= 24 {
                 dtinfo2.hour -= 24;
                 dtinfo2.day += 1;
             }
