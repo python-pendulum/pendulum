@@ -112,6 +112,16 @@ but uses custom tokens to create a `DateTime` instance.
 
     To see all the available tokens, you can check the [Formatter](#formatter) section.
 
+For fractional seconds, `S`, `SS`, and `SSS` accept one to three digits.
+`SSSS`, `SSSSS`, and `SSSSSS` accept one or more digits. Each digit gives the next
+decimal place of the second, up to Pendulum's microsecond precision. Any digits
+after the sixth are discarded.
+
+```python
+>>> pendulum.from_format('13:00:00.010', 'HH:mm:ss.SS').microsecond
+10000
+```
+
 It also accepts a `tz` keyword argument to specify the timezone:
 
 ```python
