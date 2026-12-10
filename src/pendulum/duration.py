@@ -7,6 +7,7 @@ from typing import overload
 
 import pendulum
 
+from pendulum.constants import DAYS_PER_WEEK
 from pendulum.constants import SECONDS_PER_DAY
 from pendulum.constants import SECONDS_PER_HOUR
 from pendulum.constants import SECONDS_PER_MINUTE
@@ -238,7 +239,30 @@ class Duration(timedelta):
     def in_seconds(self) -> int:
         return int(self.total_seconds())
 
-    def in_words(self, locale: str | None = None, separator: str = " ") -> str:
+    def _units_for_words(self, include_weeks: bool) -> tuple[tuple[str, int], ...]:
+        weeks = self.weeks
+        days = self.remaining_days
+        if not include_weeks:
+            days += weeks * DAYS_PER_WEEK
+            weeks = 0
+
+        return (
+            ("year", self.years),
+            ("month", self.months),
+            ("week", weeks),
+            ("day", days),
+            ("hour", self.hours),
+            ("minute", self.minutes),
+            ("second", self.remaining_seconds),
+        )
+
+    def in_words(
+        self,
+        locale: str | None = None,
+        separator: str = " ",
+        *,
+        include_weeks: bool = True,
+    ) -> str:
         """
         Get the current interval in words in the current locale.
 
@@ -246,25 +270,16 @@ class Duration(timedelta):
 
         :param locale: The locale to use. Defaults to current locale.
         :param separator: The separator to use between each unit
+        :param include_weeks: Whether to show weeks as a separate unit.
+            Set to False to count each week as seven days.
         """
-        intervals = [
-            ("year", self.years),
-            ("month", self.months),
-            ("week", self.weeks),
-            ("day", self.remaining_days),
-            ("hour", self.hours),
-            ("minute", self.minutes),
-            ("second", self.remaining_seconds),
-        ]
-
         if locale is None:
             locale = pendulum.get_locale()
 
         loaded_locale = pendulum.locale(locale)
 
         parts = []
-        for interval in intervals:
-            unit, interval_count = interval
+        for unit, interval_count in self._units_for_words(include_weeks):
             if abs(interval_count) > 0:
                 translation = loaded_locale.translation(
                     f"units.{unit}.{loaded_locale.plural(abs(interval_count))}"

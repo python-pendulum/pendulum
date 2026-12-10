@@ -174,4 +174,7 @@ It also has a handy `in_words()` method, which determines the duration represent
 
 >>> it.in_words(locale='de')
 '168 Wochen 1 Tag 2 Stunden 1 Minute 24 Sekunden'
+
+>>> it.in_words(locale='en', include_weeks=False)
+'1177 days 2 hours 1 minute 24 seconds'
 ```
