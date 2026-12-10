@@ -17,6 +17,14 @@ def test_weeks_and_day():
     assert pendulum.duration(days=365).in_words() == "52 weeks 1 day"
 
 
+def test_weeks_as_days():
+    duration = pendulum.duration(years=2, months=3, weeks=2, days=1, hours=4)
+    assert duration.in_words("fr", ", ", include_weeks=False) == (
+        "2 ans, 3 mois, 15 jours, 4 heures"
+    )
+    assert pendulum.duration(days=-8).in_words(include_weeks=False) == "-8 days"
+
+
 def test_all():
     pi = pendulum.duration(
         years=2, months=3, days=1177, seconds=7284, microseconds=1000000

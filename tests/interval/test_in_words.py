@@ -15,6 +15,17 @@ def test_week_and_day():
     assert interval.in_words() == "1 week 1 day"
 
 
+def test_weeks_as_days():
+    start = pendulum.datetime(1988, 2, 10, 22, 33, 55)
+    end = pendulum.datetime(2024, 2, 25, 5, 55, 10)
+    assert (end - start).in_words(include_weeks=False) == (
+        "36 years 14 days 7 hours 21 minutes 15 seconds"
+    )
+    assert (start - end).in_words(include_weeks=False) == (
+        "-36 years -14 days -7 hours -21 minutes -15 seconds"
+    )
+
+
 def test_all():
     start_date = pendulum.datetime(2012, 1, 1)
     interval = pendulum.interval(

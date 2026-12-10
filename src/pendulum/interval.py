@@ -244,7 +244,13 @@ class Interval(Duration, Generic[_T]):
     def in_days(self) -> int:
         return self._delta.total_days
 
-    def in_words(self, locale: str | None = None, separator: str = " ") -> str:
+    def in_words(
+        self,
+        locale: str | None = None,
+        separator: str = " ",
+        *,
+        include_weeks: bool = True,
+    ) -> str:
         """
         Get the current interval in words in the current locale.
 
@@ -252,22 +258,14 @@ class Interval(Duration, Generic[_T]):
 
         :param locale: The locale to use. Defaults to current locale.
         :param separator: The separator to use between each unit
+        :param include_weeks: Whether to show weeks as a separate unit.
+            Set to False to count each week as seven days.
         """
         from pendulum.locales.locale import Locale
 
-        intervals = [
-            ("year", self.years),
-            ("month", self.months),
-            ("week", self.weeks),
-            ("day", self.remaining_days),
-            ("hour", self.hours),
-            ("minute", self.minutes),
-            ("second", self.remaining_seconds),
-        ]
         loaded_locale: Locale = Locale.load(locale or pendulum.get_locale())
         parts = []
-        for interval in intervals:
-            unit, interval_count = interval
+        for unit, interval_count in self._units_for_words(include_weeks):
             if abs(interval_count) > 0:
                 translation = loaded_locale.translation(
                     f"units.{unit}.{loaded_locale.plural(abs(interval_count))}"
