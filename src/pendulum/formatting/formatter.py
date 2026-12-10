@@ -45,6 +45,10 @@ _MATCH_WORD = (
 _MATCH_TIMEZONE = "[A-Za-z0-9-+]+(/[A-Za-z0-9-+_]+)?"
 
 
+def _parse_fractional_second(digits: str) -> int:
+    return int(digits[:6].ljust(6, "0"))
+
+
 class Formatter:
     _TOKENS: str = (
         r"\[([^\[]*)\]|\\(.)|"
@@ -228,12 +232,12 @@ class Formatter:
         "m": lambda minute: int(minute),
         "ss": lambda second: int(second),
         "s": lambda second: int(second),
-        "S": lambda us: int(us) * 100000,
-        "SS": lambda us: int(us) * 10000,
-        "SSS": lambda us: int(us) * 1000,
-        "SSSS": lambda us: int(us) * 100,
-        "SSSSS": lambda us: int(us) * 10,
-        "SSSSSS": lambda us: int(us),
+        "S": _parse_fractional_second,
+        "SS": _parse_fractional_second,
+        "SSS": _parse_fractional_second,
+        "SSSS": _parse_fractional_second,
+        "SSSSS": _parse_fractional_second,
+        "SSSSSS": _parse_fractional_second,
         "a": lambda meridiem: meridiem,
         "X": lambda ts: float(ts),
         "x": lambda ts: float(ts) / 1e3,

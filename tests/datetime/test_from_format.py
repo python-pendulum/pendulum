@@ -62,6 +62,22 @@ def test_from_format_with_millis():
     assert_datetime(d, 1975, 5, 21, 22, 32, 11, 123456)
 
 
+@pytest.mark.parametrize(
+    "token,fraction,microsecond",
+    [
+        ("S", "999", 999000),
+        ("SS", "010", 10000),
+        ("SSS", "1", 100000),
+        ("SSSS", "0000019", 1),
+        ("SSSSS", "00001", 10),
+        ("SSSSSS", "12", 120000),
+    ],
+)
+def test_from_format_fractional_seconds(token, fraction, microsecond):
+    d = pendulum.from_format(f"13:00:00.{fraction}", f"HH:mm:ss.{token}")
+    assert d.microsecond == microsecond
+
+
 def test_from_format_with_padded_day():
     d = pendulum.from_format("Apr  2 12:00:00 2020 GMT", "MMM DD HH:mm:ss YYYY z")
     assert_datetime(d, 2020, 4, 2, 12)
