@@ -49,7 +49,7 @@ def test_precise_diff() -> None:
 
     diff = precise_diff(dt1, dt2)
     assert_diff(diff, months=-1, seconds=-1)
-    assert diff.total_days == -30
+    assert diff.total_days == -29
 
     diff = precise_diff(dt2, dt1)
     assert_diff(diff, months=1, seconds=1)

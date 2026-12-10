@@ -82,6 +82,33 @@ def test_diff_in_days_ensure_is_truncated():
     assert dt.diff(dt.add(days=1).add(hours=13)).in_days() == 1
 
 
+def test_diff_in_days_ensure_is_truncated_when_the_time_is_earlier():
+    dt = pendulum.datetime(2000, 1, 1, 23)
+    end = dt.add(days=1).add(hours=2)
+
+    assert dt.diff(end).in_hours() == 26
+    assert dt.diff(end).in_days() == 1
+    assert dt.diff(end, False).in_days() == 1
+    assert end.diff(dt, False).in_days() == -1
+    assert dt.diff(dt.add(days=7).subtract(hours=1)).in_weeks() == 0
+
+
+def test_diff_in_days_counts_the_days_of_the_wall_clock_across_dst():
+    tz = "America/Los_Angeles"
+    start = pendulum.datetime(2018, 3, 10, 9, tz=tz)
+
+    assert start.diff(pendulum.datetime(2018, 3, 12, 9, 15, tz=tz)).in_days() == 2
+    assert start.diff(pendulum.datetime(2018, 3, 12, 8, 30, tz=tz)).in_days() == 1
+
+
+def test_diff_in_days_with_timezones_whose_dates_differ():
+    start = pendulum.datetime(2020, 1, 1, 23, tz="UTC")
+    end = pendulum.datetime(2020, 1, 3, 8, tz="Asia/Tokyo")  # 2020-01-02 23:00 UTC
+
+    assert start.diff(end).in_days() == 1
+    assert start.diff(end).in_hours() == 24
+
+
 def test_diff_in_weeks_positive():
     dt = pendulum.datetime(2000, 1, 1)
     assert dt.diff(dt.add(years=1)).in_weeks() == 52

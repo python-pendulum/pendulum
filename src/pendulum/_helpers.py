@@ -227,6 +227,11 @@ def precise_diff(
                 if offset2:
                     d2 = d2 - offset2
 
+                # The dates may have changed with the offsets
+                total_days = _day_number(d2.year, d2.month, d2.day) - _day_number(
+                    d1.year, d1.month, d1.day
+                )
+
             hour_diff = d2.hour - d1.hour
             min_diff = d2.minute - d1.minute
             sec_diff = d2.second - d1.second
@@ -252,6 +257,8 @@ def precise_diff(
         if hour_diff < 0:
             hour_diff += 24
             d_diff -= 1
+            # The last day is not a full one
+            total_days -= 1
 
     y_diff = d2.year - d1.year
     m_diff = d2.month - d1.month
