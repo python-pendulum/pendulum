@@ -38,3 +38,14 @@ def test_deepcopy(duration, expected) -> None:
 
     assert copied_duration == duration
     assert_duration(copied_duration, **expected)
+
+
+def test_negative_subday_duration_days_consistent_with_components() -> None:
+    d = -pendulum.duration(milliseconds=200)
+
+    assert d.days == 0
+    assert d.seconds == 0
+    assert d.microseconds == -200000
+    assert d.days * 86400 + d.seconds + d.microseconds / 1e6 == pytest.approx(
+        d.total_seconds()
+    )

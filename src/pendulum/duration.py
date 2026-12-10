@@ -170,11 +170,9 @@ class Duration(timedelta):
     def weeks(self) -> int:
         return self._weeks
 
-    if PYPY:
-
-        @property
-        def days(self) -> int:
-            return self._years * 365 + self._months * 30 + self._days
+    @property
+    def days(self) -> int:
+        return self._years * 365 + self._months * 30 + self._days
 
     @property
     def remaining_days(self) -> int:
@@ -356,7 +354,7 @@ class Duration(timedelta):
     def _to_microseconds(self) -> int:
         return (self._days * (24 * 3600) + self._seconds) * 1000000 + self._microseconds
 
-    def __mul__(self, other: int | float) -> Self:
+    def __mul__(self, other: float) -> Self:
         if isinstance(other, int):
             return self.__class__(
                 years=self._years * other,
@@ -406,7 +404,7 @@ class Duration(timedelta):
     @overload
     def __truediv__(self, other: float) -> Self: ...
 
-    def __truediv__(self, other: int | float | timedelta) -> Self | float:
+    def __truediv__(self, other: float | timedelta) -> Self | float:
         if not isinstance(other, (int, float, timedelta)):
             return NotImplemented
 
