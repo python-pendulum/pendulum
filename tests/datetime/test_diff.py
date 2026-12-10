@@ -198,6 +198,37 @@ def test_diff_in_seconds_with_timezones():
     assert dt_ottawa.diff(dt_vancouver).in_seconds() == 3 * 60 * 60
 
 
+@pytest.mark.parametrize(
+    ("start", "end", "expected"),
+    [
+        # 16:08 in UTC-08:00 is 24:08 in UTC
+        (
+            pendulum.datetime(2015, 10, 19, 9, 8, 46, tz="Asia/Tokyo"),
+            pendulum.datetime(2015, 11, 19, 16, 8, 46, tz="America/Los_Angeles"),
+            (0, 1, 1, 0, 0, 0),
+        ),
+        # 14:30 in UTC-09:30 is 24:00 in UTC
+        (
+            pendulum.datetime(2004, 10, 6, 12, 30, 59, tz="Asia/Kolkata"),
+            pendulum.datetime(2009, 1, 16, 14, 30, 59, tz="Pacific/Marquesas"),
+            (4, 3, 3, 17, 0, 0),
+        ),
+    ],
+)
+def test_diff_with_timezones_whose_offset_makes_the_time_wrap(start, end, expected):
+    interval = start.diff(end)
+
+    assert (
+        interval.years,
+        interval.months,
+        interval.remaining_days,
+        interval.hours,
+        interval.minutes,
+        interval.remaining_seconds,
+    ) == expected
+    assert interval.in_seconds() == int((end - start).total_seconds())
+
+
 def test_diff_for_humans_now_and_second():
     with pendulum.travel_to(pendulum.datetime(2012, 1, 1, 1, 2, 3), freeze=True):
         assert pendulum.now().diff_for_humans() == "a few seconds ago"
