@@ -167,6 +167,18 @@ def test_parse_iso8601_invalid():
     with pytest.raises(ValueError):
         parse_iso8601("2012-W123")  # Missing separator
 
+    # Week and weekday are 1-based
+    with pytest.raises(ValueError):
+        parse_iso8601("2012-W00")
+    with pytest.raises(ValueError):
+        parse_iso8601("2012W00")
+    with pytest.raises(ValueError):
+        parse_iso8601("2012-W00-1")
+    with pytest.raises(ValueError):
+        parse_iso8601("2012-W05-0")
+    with pytest.raises(ValueError):
+        parse_iso8601("2012W050")
+
 
 @pytest.mark.parametrize(
     ["text", "expected"],
