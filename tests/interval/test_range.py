@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 import pendulum
 
 from pendulum.interval import Interval
@@ -117,3 +119,13 @@ def test_range_amount():
     assert_datetime(r[1], 2016, 10, 16, 1, 0, 0)
     assert_datetime(r[2], 2016, 10, 18, 0, 0, 0)
     assert_datetime(r[3], 2016, 10, 20, 0, 0, 0)
+
+
+@pytest.mark.parametrize("amount", [0, -1])
+def test_range_rejects_non_positive_amount(amount):
+    dt1 = pendulum.datetime(2000, 1, 1)
+    dt2 = pendulum.datetime(2000, 1, 31)
+
+    for p in (Interval(dt1, dt2), Interval(dt2, dt1)):
+        with pytest.raises(ValueError, match="amount must be a positive"):
+            p.range("days", amount)
