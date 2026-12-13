@@ -57,6 +57,29 @@ def test_from_format_with_escaped_elements_valid_tokens():
     assert d.timezone_name == "UTC"
 
 
+@pytest.mark.parametrize(
+    "text,fmt,expected",
+    [
+        ("1565733600000+0200", "xZZ", "2019-08-14T00:00:00+02:00"),
+        ("0 UTC", "X z", "1970-01-01T00:00:00+00:00"),
+        ("0-00:30", "XZ", "1969-12-31T23:30:00-00:30"),
+        ("1234567890123+0545", "xZZ", "2009-02-14T05:16:30.123000+05:45"),
+        ("1636263000 America/New_York", "X z", "2021-11-07T01:30:00-04:00"),
+        ("1636266600 America/New_York", "X z", "2021-11-07T01:30:00-05:00"),
+    ],
+)
+def test_from_format_timestamp_with_timezone(text, fmt, expected):
+    d = pendulum.from_format(text, fmt, tz="Asia/Tokyo")
+    assert d.isoformat() == expected
+    assert d.format(fmt) == text
+
+
+def test_from_format_timestamp_with_default_timezone():
+    d = pendulum.from_format("0", "X", tz="Asia/Tokyo")
+    assert d.isoformat() == "1970-01-01T09:00:00+09:00"
+    assert d.int_timestamp == 0
+
+
 def test_from_format_with_millis():
     d = pendulum.from_format("1975-05-21 22:32:11.123456", "YYYY-MM-DD HH:mm:ss.SSSSSS")
     assert_datetime(d, 1975, 5, 21, 22, 32, 11, 123456)
