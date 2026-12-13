@@ -108,6 +108,15 @@ but uses custom tokens to create a `DateTime` instance.
 '1975-05-21T22:00:00+00:00'
 ```
 
+For Unix timestamps (`X` in seconds or `x` in milliseconds), `from_format()`
+displays the same instant in the timezone specified by the `tz` argument.
+An offset or timezone in the string takes precedence over `tz`.
+
+```python
+>>> pendulum.from_format('1565733600000+0200', 'xZZ').isoformat()
+'2019-08-14T00:00:00+02:00'
+```
+
 !!!note
 
     To see all the available tokens, you can check the [Formatter](#formatter) section.

@@ -275,7 +275,7 @@ def from_format(
     """
     Creates a DateTime instance from a specific format.
     """
-    parts = _formatter.parse(string, fmt, now(tz=tz), locale=locale)
+    parts = _formatter.parse(string, fmt, now(tz=tz), locale=locale, tz=tz)
     if parts["tz"] is None:
         parts["tz"] = tz
 

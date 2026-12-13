@@ -364,6 +364,8 @@ class Formatter:
         fmt: str,
         now: pendulum.DateTime,
         locale: str | None = None,
+        *,
+        tz: str | Timezone | None = None,
     ) -> dict[str, Any]:
         """
         Parses a time string matching a given format as a tuple.
@@ -372,6 +374,7 @@ class Formatter:
         :param fmt: The format
         :param now: The datetime to use as "now"
         :param locale: The locale to use
+        :param tz: The default timezone for a Unix timestamp.
 
         :return: The parsed elements
         """
@@ -413,7 +416,30 @@ class Formatter:
 
         re.sub(pattern, _get_parsed_values, time)
 
-        return self._check_parsed(parsed, now)
+        parts = self._check_parsed(parsed, now)
+        if parsed["timestamp"] is None:
+            return parts
+
+        # Timestamp fields are in UTC. Convert the instant before returning
+        # local fields, including which occurrence of a repeated hour it is.
+        zone = parsed["tz"] if parsed["tz"] is not None else tz
+        if zone is None or zone is pendulum.UTC:
+            parts["tz"] = zone
+            return parts
+
+        parts["tz"] = pendulum.UTC
+        dt = pendulum.datetime(**parts).in_timezone(zone)
+        return {
+            "year": dt.year,
+            "month": dt.month,
+            "day": dt.day,
+            "hour": dt.hour,
+            "minute": dt.minute,
+            "second": dt.second,
+            "microsecond": dt.microsecond,
+            "tz": dt.timezone,
+            "fold": dt.fold,
+        }
 
     def _check_parsed(
         self, parsed: dict[str, Any], now: pendulum.DateTime
