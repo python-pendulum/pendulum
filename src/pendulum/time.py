@@ -10,6 +10,7 @@ from typing import overload
 
 import pendulum
 
+from pendulum.constants import SECS_PER_DAY
 from pendulum.constants import SECS_PER_HOUR
 from pendulum.constants import SECS_PER_MIN
 from pendulum.constants import USECS_PER_SEC
@@ -141,22 +142,22 @@ class Time(FormattableMixin, time):
 
     def add_timedelta(self, delta: datetime.timedelta) -> Time:
         """
-        Add timedelta duration to the instance.
+        Add a timedelta of less than one day in either direction.
 
         :param delta: The timedelta instance
         """
-        if delta.days:
+        if abs(delta.total_seconds()) >= SECS_PER_DAY:
             raise TypeError("Cannot add timedelta with days to Time.")
 
         return self.add(seconds=delta.seconds, microseconds=delta.microseconds)
 
     def subtract_timedelta(self, delta: datetime.timedelta) -> Time:
         """
-        Remove timedelta duration from the instance.
+        Subtract a timedelta of less than one day in either direction.
 
         :param delta: The timedelta instance
         """
-        if delta.days:
+        if abs(delta.total_seconds()) >= SECS_PER_DAY:
             raise TypeError("Cannot subtract timedelta with days to Time.")
 
         return self.subtract(seconds=delta.seconds, microseconds=delta.microseconds)

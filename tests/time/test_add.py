@@ -60,8 +60,14 @@ def test_add_timedelta():
     assert d.microsecond == 777777
 
 
-def test_add_timedelta_with_days():
-    delta = timedelta(days=3, seconds=45, microseconds=123456)
+def test_add_negative_timedelta():
+    assert pendulum.time(0, 5) + timedelta(minutes=-15) == pendulum.time(23, 50)
+
+
+@pytest.mark.parametrize(
+    "delta", [timedelta(days=-1), timedelta(days=3, seconds=45, microseconds=123456)]
+)
+def test_add_timedelta_with_days(delta):
     d = pendulum.time(3, 12, 15, 654321)
 
     with pytest.raises(TypeError):
