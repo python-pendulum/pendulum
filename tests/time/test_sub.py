@@ -66,8 +66,14 @@ def test_subtract_timedelta():
     assert d.microsecond == 123456
 
 
-def test_add_timedelta_with_days():
-    delta = timedelta(days=3, seconds=45, microseconds=123456)
+def test_subtract_negative_timedelta():
+    assert Time(23, 59, 59, 999999) - timedelta(microseconds=-1) == Time(0, 0)
+
+
+@pytest.mark.parametrize(
+    "delta", [timedelta(days=-1), timedelta(days=3, seconds=45, microseconds=123456)]
+)
+def test_subtract_timedelta_with_days(delta):
     d = Time(3, 12, 15, 654321)
 
     with pytest.raises(TypeError):
