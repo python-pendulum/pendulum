@@ -76,3 +76,31 @@ def test_naive_method():
     assert dt.tzinfo is None
     assert dt.timezone is None
     assert dt.timezone_name is None
+
+
+def test_naive_method_preserves_fold():
+    dt = pendulum.datetime(2024, 11, 3, 1, 30, 0, 123456, tz="America/New_York")
+    assert dt.fold == 1
+
+    naive = dt.naive()
+
+    assert naive.tzinfo is None
+    assert naive.fold == 1
+    assert_datetime(naive, 2024, 11, 3, 1, 30, 0, 123456)
+
+
+def test_naive_method_preserves_fold_zero():
+    dt = pendulum.datetime(2024, 11, 3, 1, 30, tz="America/New_York", fold=0)
+    assert dt.fold == 0
+
+    naive = dt.naive()
+
+    assert naive.tzinfo is None
+    assert naive.fold == 0
+
+
+def test_naive_method_round_trip_keeps_timestamp():
+    dt = pendulum.datetime(2024, 11, 3, 1, 30, tz="America/New_York")
+    restored = dt.naive().replace(tzinfo=dt.tzinfo)
+
+    assert restored.timestamp() == dt.timestamp()
