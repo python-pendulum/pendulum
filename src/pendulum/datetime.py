@@ -327,6 +327,7 @@ class DateTime(datetime.datetime, Date):
             self.minute,
             self.second,
             self.microsecond,
+            fold=self.fold,
         )
 
     def on(self, year: int, month: int, day: int) -> Self:
