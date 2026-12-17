@@ -82,3 +82,5 @@ def test_format():
     assert d.format("MMM", locale=locale) == "aug."
     assert d.format("A", locale=locale) == "a.m."
     assert d.format("Do", locale=locale) == "28e"
+    assert d.format("e", locale=locale) == "6"
+    assert d.format("eo", locale=locale) == "7e"
