@@ -12,6 +12,7 @@ use crate::{
     helpers,
 };
 
+use crate::python::keyword_alias;
 use crate::python::types::PreciseDiff;
 
 struct DateTimeInfo<'py> {
@@ -142,19 +143,27 @@ pub fn days_in_year(year: i32) -> u32 {
 }
 
 #[pyfunction]
+#[pyo3(signature = (unix_time, utc_offset, microsecond=None, *, microseconds=None))]
 pub fn local_time(
     unix_time: f64,
     utc_offset: isize,
-    microsecond: usize,
-) -> (usize, usize, usize, usize, usize, usize, usize) {
-    helpers::local_time(unix_time, utc_offset, microsecond)
+    microsecond: Option<usize>,
+    microseconds: Option<usize>,
+) -> PyResult<(usize, usize, usize, usize, usize, usize, usize)> {
+    let microsecond = keyword_alias(microsecond, microseconds, "microsecond", "microseconds")?;
+    Ok(helpers::local_time(unix_time, utc_offset, microsecond))
 }
 
 #[pyfunction]
+#[pyo3(signature = (dt1=None, dt2=None, *, d1=None, d2=None))]
 pub fn precise_diff<'py>(
-    dt1: &Bound<'py, PyAny>,
-    dt2: &Bound<'py, PyAny>,
+    dt1: Option<&Bound<'py, PyAny>>,
+    dt2: Option<&Bound<'py, PyAny>>,
+    d1: Option<&Bound<'py, PyAny>>,
+    d2: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<PreciseDiff> {
+    let dt1 = keyword_alias(dt1, d1, "dt1", "d1")?;
+    let dt2 = keyword_alias(dt2, d2, "dt2", "d2")?;
     let mut sign = 1;
     let dt1_tz = get_tz_name(dt1)?;
     let dt2_tz = get_tz_name(dt2)?;
