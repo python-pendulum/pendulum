@@ -119,3 +119,34 @@ def test_different_timezones_same_time():
 
     assert interval.in_words() == "1 day 5 hours"
     assert interval.in_hours() == 29
+
+
+def test_inverted_dst_spring_forward_remaining_days() -> None:
+    dt1 = pendulum.datetime(2013, 3, 31, 1, 30, tz="Europe/Paris")
+    dt2 = pendulum.datetime(2013, 4, 1, 1, 30, tz="Europe/Paris")
+
+    inverted = dt1 - dt2
+    assert inverted.days == 0
+    assert inverted.in_days() == -1
+    assert inverted.in_hours() == -23
+    assert inverted.remaining_days == -1
+    assert inverted.in_words() == "-1 day"
+
+    # Controls: forward and absolute intervals stay positive
+    forward = dt2 - dt1
+    assert forward.remaining_days == 1
+    assert forward.in_words() == "1 day"
+
+    absolute = pendulum.interval(dt2, dt1, absolute=True)
+    assert absolute.remaining_days == 1
+    assert absolute.in_words() == "1 day"
+
+    # With sub-day remainder, day and minute signs stay consistent
+    ny_start = pendulum.datetime(2024, 3, 11, 0, 30, tz="America/New_York")
+    ny_end = pendulum.datetime(2024, 3, 10, 0, 0, tz="America/New_York")
+    mixed = pendulum.interval(ny_start, ny_end)
+    assert mixed.days == 0
+    assert mixed.in_days() == -1
+    assert mixed.remaining_days == -1
+    assert mixed.minutes == -30
+    assert mixed.in_words() == "-1 day -30 minutes"
