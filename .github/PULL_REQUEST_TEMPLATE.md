@@ -8,8 +8,5 @@ This is just a reminder about the most common mistakes. Please make sure that yo
 - [ ] Updated **documentation** for changed code.
 
 <!--
-**Note**: If your Pull Request introduces a new feature or changes the current behavior, it should be based
-on the `develop` branch. If it's a bug fix or only a documentation update, it should be based on the `master` branch.
-
 If you have *any* questions to *any* of the points above, just **submit and ask**!  This checklist is here to *help* you, not to deter you from contributing!
 -->

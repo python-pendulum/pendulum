@@ -32,15 +32,21 @@ jobs:
           - os: ubuntu
             platform: linux
             target: aarch64
+          - os: ubuntu
+            platform: linux
+            target: riscv64
+            runner: ubuntu-24.04-riscv
+            python-architecture: riscv64
+            interpreter: 3.10 3.11 3.12 3.13 3.14 3.15
           # musllinux
           - os: ubuntu
             platform: linux
             target: x86_64
-            manylinux: musllinux_1_1
+            manylinux: musllinux_1_2
           - os: ubuntu
             platform: linux
             target: aarch64
-            manylinux: musllinux_1_1
+            manylinux: musllinux_1_2
           - os: ubuntu
             platform: linux
             target: ppc64le
@@ -50,18 +56,19 @@ jobs:
             target: s390x
             interpreter: 3.10 3.11 3.12 3.13 3.14 3.15
 
-    runs-on: ${{ matrix.os }}-latest
+    runs-on: ${{ matrix.runner || format('{0}-latest', matrix.os) }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: set up python
-        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
           architecture: ${{ matrix.python-architecture || 'x64' }}
+          mirror: ${{ matrix.python-architecture == 'riscv64' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main/versions-manifest.json' || ''}}
 
       - name: build wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # v1.49.4
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b #v1.51.0
         with:
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
@@ -71,7 +78,7 @@ jobs:
           docker-options: -e CI
 
       - name: build free-threaded wheels
-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # v1.49.4
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b #v1.51.0
         with:
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
