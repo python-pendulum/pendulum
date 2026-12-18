@@ -7,10 +7,13 @@ use pyo3::types::PyTime;
 use pyo3::IntoPyObjectExt;
 
 use crate::parsing::Parser;
+use crate::python::keyword_alias;
 use crate::python::types::{Duration, FixedTimezone};
 
 #[pyfunction]
-pub fn parse_iso8601(py: Python, input: &str) -> PyResult<Py<PyAny>> {
+#[pyo3(signature = (input=None, *, text=None))]
+pub fn parse_iso8601(py: Python, input: Option<&str>, text: Option<&str>) -> PyResult<Py<PyAny>> {
+    let input = keyword_alias(input, text, "input", "text")?;
     let parsed = Parser::new(input).parse();
 
     match parsed {
