@@ -64,6 +64,9 @@ def is_long_year(year: int) -> bool:
 
 
 def week_day(year: int, month: int, day: int) -> int:
+    if not 1 <= month <= 12:
+        raise ValueError("month must be in 1..12")
+
     if month < 3:
         year -= 1
 
