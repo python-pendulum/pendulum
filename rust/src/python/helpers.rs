@@ -2,6 +2,7 @@
 use std::cmp::Ordering;
 
 use pyo3::{
+    exceptions,
     prelude::*,
     types::{PyDate, PyDateAccess, PyDateTime, PyDelta, PyDeltaAccess, PyString, PyTimeAccess},
     PyTypeInfo,
@@ -132,8 +133,12 @@ pub fn is_long_year(year: i32) -> bool {
 }
 
 #[pyfunction]
-pub fn week_day(year: i32, month: u32, day: u32) -> u32 {
-    helpers::week_day(year, month, day)
+pub fn week_day(year: i32, month: i32, day: u32) -> PyResult<u32> {
+    if !(1..=12).contains(&month) {
+        return Err(exceptions::PyValueError::new_err("month must be in 1..12"));
+    }
+
+    Ok(helpers::week_day(year, month as u32, day))
 }
 
 #[pyfunction]

@@ -131,6 +131,12 @@ def test_week_day() -> None:
     assert week_day(2017, 1, 1) == 7
 
 
+@pytest.mark.parametrize("month", [-1, 0, 13])
+def test_week_day_invalid_month(month: int) -> None:
+    with pytest.raises(ValueError, match=r"month must be in 1\.\.12"):
+        week_day(2017, month, 1)
+
+
 def test_days_in_years() -> None:
     assert days_in_year(2017) == 365
     assert days_in_year(2016) == 366
