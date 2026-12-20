@@ -1,17 +1,25 @@
 # String formatting
 
-The `__str__` magic method is defined to allow `DateTime` instances to be printed
-as a pretty date string when used in a string context.
+In Pendulum 3, `str(dt)` and `print(dt)` separate the date and time with a space,
+just like Python's `datetime` class. For a `DateTime` instance, `str(dt)` is
+equivalent to `dt.isoformat(' ')`.
 
-The default string representation is the same as the one returned by the `isoformat()` method.
+To keep the `T` separator used by Pendulum 2, call `dt.isoformat()` explicitly.
 
 ```python
 >>> import pendulum
 
 >>> dt = pendulum.datetime(1975, 12, 25, 14, 15, 16)
 >>> print(dt)
-'1975-12-25T14:15:16+00:00'
+1975-12-25 14:15:16+00:00
 
+>>> dt.isoformat()
+'1975-12-25T14:15:16+00:00'
+```
+
+You can also format the date and time separately or together.
+
+```python
 >>> dt.to_date_string()
 '1975-12-25'
 
