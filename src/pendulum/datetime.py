@@ -439,7 +439,12 @@ class DateTime(datetime.datetime, Date):
     def to_rfc3339_string(self) -> str:
         """
         Format the instance as RFC 3339.
+
+        :raises ValueError: If the datetime has no UTC offset.
         """
+        if self.utcoffset() is None:
+            raise ValueError("RFC 3339 requires a UTC offset")
+
         return self._to_string("rfc3339")
 
     def to_rss_string(self) -> str:
