@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 import pendulum
 
 from tests.conftest import assert_datetime
@@ -63,7 +65,6 @@ def test_to_strings():
 
     assert dt.isoformat() == "2013-03-31T02:30:00"
     assert dt.to_iso8601_string() == "2013-03-31T02:30:00"
-    assert dt.to_rfc3339_string() == "2013-03-31T02:30:00"
     assert dt.to_atom_string() == "2013-03-31T02:30:00"
     assert dt.to_cookie_string() == "Sunday, 31-Mar-2013 02:30:00 "
 
@@ -76,3 +77,9 @@ def test_naive_method():
     assert dt.tzinfo is None
     assert dt.timezone is None
     assert dt.timezone_name is None
+
+
+def test_to_rfc3339_string_requires_offset():
+    dt = pendulum.naive(2013, 3, 31, 2, 30)
+    with pytest.raises(ValueError, match="UTC offset"):
+        dt.to_rfc3339_string()
