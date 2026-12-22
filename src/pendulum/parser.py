@@ -33,6 +33,12 @@ def parse(text: str, **options: t.Any) -> Date | Time | DateTime | Duration:
     # Use the mock now value if it exists
     options["now"] = options.get("now")
 
+    # Apply the sign after either backend has produced a Pendulum duration.
+    if text.startswith("-P") and "/" not in text:
+        duration = _parse(text[1:], **options)
+        if isinstance(duration, Duration):
+            return -duration
+
     return _parse(text, **options)
 
 
