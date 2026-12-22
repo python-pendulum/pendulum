@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import pytest
+
 import pendulum
+
+from pendulum.parsing import ParserError
 
 from tests.conftest import assert_date
 from tests.conftest import assert_datetime
@@ -93,6 +97,22 @@ def test_parse_duration() -> None:
 
     assert isinstance(duration, pendulum.Duration)
     assert_duration(duration, 0, 0, 2, 0, 0, 0, 0)
+
+
+def test_parse_negative_duration() -> None:
+    duration = pendulum.parse("-PT8H")
+    assert isinstance(duration, pendulum.Duration)
+    assert duration.total_seconds() == -8 * 3600
+
+    duration = pendulum.parse("-P1Y2M3DT4H5M6.5S")
+    assert isinstance(duration, pendulum.Duration)
+    assert_duration(duration, -1, -2, 0, -3, -4, -5, -6, -500000)
+
+
+@pytest.mark.parametrize("text", ["--PT8H", "-PT-8H", "-P1D/2008-05-11"])
+def test_parse_invalid_negative_duration(text: str) -> None:
+    with pytest.raises(ParserError):
+        pendulum.parse(text)
 
 
 def test_parse_interval() -> None:
