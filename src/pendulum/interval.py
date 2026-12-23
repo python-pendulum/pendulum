@@ -413,8 +413,5 @@ class Interval(Duration, Generic[_T]):
         return not self.__eq__(other)
 
     def __deepcopy__(self, memo: dict[int, Any]) -> Self:
-        return self.__class__(
-            copy.deepcopy(self.start, memo),
-            copy.deepcopy(self.end, memo),
-            self._absolute,
-        )
+        # Restore the original endpoint order for inverted absolute intervals.
+        return self.__class__(*copy.deepcopy(self._getstate(), memo))

@@ -81,3 +81,16 @@ def test_deepcopy():
     assert interval is not interval2
     assert interval.start is not interval2.start
     assert interval.end is not interval2.end
+
+
+def test_deepcopy_preserves_inverted_absolute_interval():
+    start = pendulum.datetime(2016, 11, 20)
+    end = pendulum.datetime(2016, 11, 18)
+    interval = start.diff(end)
+
+    copied = copy.deepcopy(interval)
+
+    assert copied.invert is True
+    assert copied.start == interval.start
+    assert copied.end == interval.end
+    assert pendulum.format_diff(copied, is_now=False) == "2 days after"
