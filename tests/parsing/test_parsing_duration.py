@@ -304,3 +304,11 @@ def test_parse_interval_invalid():
 def test_parse_duration_fraction_only_allowed_on_last_component():
     with pytest.raises(ParserError):
         parse("P2Y3M4DT5.5H6M7S")
+
+
+def test_parse_duration_value_too_large():
+    with pytest.raises(ParserError):
+        parse("P4294967296Y")
+
+    with pytest.raises(ParserError):
+        parse("PT9999999999H")
