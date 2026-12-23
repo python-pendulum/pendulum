@@ -124,7 +124,7 @@ The following tokens are currently supported:
 | **Day of Week**                | dddd          | Monday, Tuesday, Wednesday ...             |
 |                                | ddd           | Mon, Tue, Wed ...                          |
 |                                | dd            | Mo, Tu, We ...                             |
-|                                | d             | 0, 1, 2 ... 6                              |
+|                                | d             | 0 (Sunday) ... 6 (Saturday)                |
 | **Days of ISO Week**           | E             | 1, 2, 3 ... 7                              |
 | **Hour**                       | HH            | 00, 01, 02 ... 23                          |
 |                                | H             | 0, 1, 2 ... 23                             |

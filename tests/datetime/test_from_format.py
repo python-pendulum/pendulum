@@ -14,6 +14,19 @@ def test_from_format_returns_datetime():
     assert d.timezone_name == "UTC"
 
 
+@pytest.mark.parametrize("day", range(3, 10))
+def test_numeric_weekday_round_trip(day):
+    date = pendulum.datetime(2024, 6, day)
+    fmt = "YYYY-MM-DD d"
+    assert pendulum.from_format(date.format(fmt), fmt) == date
+
+
+@pytest.mark.parametrize("weekday", ["7", "8", "9"])
+def test_invalid_numeric_weekday(weekday):
+    with pytest.raises(ValueError):
+        pendulum.from_format(weekday, "d")
+
+
 def test_from_format_rejects_extra_text():
     with pytest.raises(ValueError):
         pendulum.from_format("1975-05-21 22:32:11 extra text", "YYYY-MM-DD HH:mm:ss")
@@ -99,8 +112,8 @@ def test_from_format_with_invalid_padded_day():
         ("Monday", "dddd", "2018-01-29T00:00:00+00:00", "2018-02-02"),
         ("Mon", "ddd", "2018-01-29T00:00:00+00:00", "2018-02-02"),
         ("Mo", "dd", "2018-01-29T00:00:00+00:00", "2018-02-02"),
-        ("0", "d", "2018-01-29T00:00:00+00:00", "2018-02-02"),
-        ("6", "d", "2018-02-04T00:00:00+00:00", "2018-02-02"),
+        ("1", "d", "2018-01-29T00:00:00+00:00", "2018-02-02"),
+        ("0", "d", "2018-02-04T00:00:00+00:00", "2018-02-02"),
         ("1", "E", "2018-01-29T00:00:00+00:00", "2018-02-02"),
         ("March", "MMMM", "2018-03-01T00:00:00+00:00", "2018-02-02"),
         ("Mar", "MMM", "2018-03-01T00:00:00+00:00", "2018-02-02"),
