@@ -108,7 +108,8 @@ def test_format():
     assert d.format("ddd", locale=locale) == "пт"
     assert d.format("MMMM", locale=locale) == "квітня"
     assert d.format("MMM", locale=locale) == "квіт."
-    assert d.format("A", locale=locale) == ""
+    assert d.format("A", locale=locale) == "дп"
+    assert d.add(hours=12).format("A", locale=locale) == "пп"
     assert d.format("Qo", locale=locale) == "2"
     assert d.format("Mo", locale=locale) == "4"
     assert d.format("Do", locale=locale) == "3"
@@ -121,3 +122,11 @@ def test_format():
     assert (
         d.format("LLLL", locale=locale) == "пт, 3 квітня 2026, 01:02"
     )  # See note about dddd above.
+
+
+def test_from_format_day_periods():
+    d = pendulum.datetime(2026, 4, 3, 14, 30)
+    text = d.format("YYYY-MM-DD h:mm A", locale=locale)
+
+    assert text == "2026-04-03 2:30 пп"
+    assert pendulum.from_format(text, "YYYY-MM-DD h:mm A", locale=locale) == d

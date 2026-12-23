@@ -245,6 +245,8 @@ locale = {
             },
         },
         'day_periods': {
+            'am': 'дп',
+            'pm': 'пп',
         },
         'week_data': {
             'min_days': 1,
