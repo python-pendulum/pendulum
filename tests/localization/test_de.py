@@ -64,3 +64,22 @@ def diff_for_humans():
 
     assert d.diff_for_humans(d2, True, locale=locale) == "1 Sekunde"
     assert d2.diff_for_humans(d.add(seconds=1), True, locale=locale) == "2 Sekunden"
+
+
+def test_diff_for_humans_between_two_dates():
+    d = pendulum.datetime(2016, 8, 29)
+
+    assert d.add(days=2).diff_for_humans(d, locale=locale) == "2 Tage später"
+    assert d.diff_for_humans(d.add(days=2), locale=locale) == "2 Tage zuvor"
+    assert d.add(months=2).diff_for_humans(d, locale=locale) == "2 Monate später"
+    assert d.diff_for_humans(d.add(months=2), locale=locale) == "2 Monate zuvor"
+    assert d.add(years=2).diff_for_humans(d, locale=locale) == "2 Jahre später"
+    assert d.diff_for_humans(d.add(years=2), locale=locale) == "2 Jahre zuvor"
+    assert d.add(days=1).diff_for_humans(d, locale=locale) == "1 Tag später"
+
+
+def test_ordinals():
+    d = pendulum.datetime(2027, 3, 1)
+
+    assert d.format("Do MMMM YYYY", locale=locale) == "1. März 2027"
+    assert pendulum.from_format("1. März 2027", "Do MMMM YYYY", locale=locale) == d
