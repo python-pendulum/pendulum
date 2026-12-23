@@ -156,7 +156,14 @@ translations = {{}}
                 data["relative"][key] = content["date_fields"][key]
 
             # Day periods
-            data["day_periods"] = content["day_periods"]["format"]["wide"]
+            periods = content["day_periods"]["format"]
+            data["day_periods"] = dict(periods["wide"])
+            # Some locales, such as uk, have no "am" and "pm" in the wide width.
+            for period in ("am", "pm"):
+                if period in periods["abbreviated"]:
+                    data["day_periods"].setdefault(
+                        period, periods["abbreviated"][period]
+                    )
 
             # Week data
             data["week_data"] = content["week_data"]
