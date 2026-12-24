@@ -64,3 +64,16 @@ def diff_for_humans():
 
     assert d.diff_for_humans(d2, True, locale=locale) == "1초"
     assert d2.diff_for_humans(d.add(seconds=1), True, locale=locale) == "2초"
+
+
+def test_ordinal_formatting():
+    dt = pendulum.datetime(2024, 5, 3)
+    assert dt.format("Qo [분기]", locale=locale) == "2번째 분기"
+    assert dt.format("YYYY년 M월 Do [날]", locale=locale) == "2024년 5월 3번째 날"
+
+
+def test_parse_ordinal_day():
+    dt = pendulum.from_format(
+        "2024년 5월 3번째 날", "YYYY년 M월 Do [날]", locale=locale
+    )
+    assert dt.date() == pendulum.date(2024, 5, 3)
