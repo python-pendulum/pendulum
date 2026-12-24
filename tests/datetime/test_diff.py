@@ -213,6 +213,12 @@ def test_diff_in_seconds_with_timezones():
             pendulum.datetime(2009, 1, 16, 14, 30, 59, tz="Pacific/Marquesas"),
             (4, 3, 3, 17, 0, 0),
         ),
+        # the offset takes the day out of its month: 2024-02-01 00:00 in UTC
+        (
+            pendulum.datetime(2024, 1, 31, 16, 0, tz="America/Los_Angeles"),
+            pendulum.datetime(2024, 2, 2, 0, 0, tz="UTC"),
+            (0, 0, 1, 0, 0, 0),
+        ),
     ],
 )
 def test_diff_with_timezones_whose_offset_makes_the_time_wrap(start, end, expected):
