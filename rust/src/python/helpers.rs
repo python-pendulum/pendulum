@@ -14,6 +14,25 @@ use crate::{
 
 use crate::python::types::PreciseDiff;
 
+/// Move a day that an offset took out of its month to the neighbouring month.
+fn roll_day(year: &mut i32, month: &mut i32, day: &mut i32) {
+    if *day < 1 {
+        *month -= 1;
+        if *month < 1 {
+            *month = 12;
+            *year -= 1;
+        }
+        *day = DAYS_PER_MONTHS[usize::from(helpers::is_leap(*year))][*month as usize];
+    } else if *day > DAYS_PER_MONTHS[usize::from(helpers::is_leap(*year))][*month as usize] {
+        *day = 1;
+        *month += 1;
+        if *month > 12 {
+            *month = 1;
+            *year += 1;
+        }
+    }
+}
+
 struct DateTimeInfo<'py> {
     pub year: i32,
     pub month: i32,
@@ -206,7 +225,7 @@ pub fn precise_diff<'py>(
             if dtinfo1.second < 0 {
                 dtinfo1.second += 60;
                 dtinfo1.minute -= 1;
-            } else if dtinfo1.second > 60 {
+            } else if dtinfo1.second >= 60 {
                 dtinfo1.second -= 60;
                 dtinfo1.minute += 1;
             }
@@ -214,7 +233,7 @@ pub fn precise_diff<'py>(
             if dtinfo1.minute < 0 {
                 dtinfo1.minute += 60;
                 dtinfo1.hour -= 1;
-            } else if dtinfo1.minute > 60 {
+            } else if dtinfo1.minute >= 60 {
                 dtinfo1.minute -= 60;
                 dtinfo1.hour += 1;
             }
@@ -222,10 +241,12 @@ pub fn precise_diff<'py>(
             if dtinfo1.hour < 0 {
                 dtinfo1.hour += 24;
                 dtinfo1.day -= 1;
-            } else if dtinfo1.hour > 24 {
+            } else if dtinfo1.hour >= 24 {
                 dtinfo1.hour -= 24;
                 dtinfo1.day += 1;
             }
+
+            roll_day(&mut dtinfo1.year, &mut dtinfo1.month, &mut dtinfo1.day);
         }
 
         dtinfo1.total_seconds = dtinfo1.hour * SECS_PER_HOUR as i32
@@ -251,7 +272,7 @@ pub fn precise_diff<'py>(
             if dtinfo2.second < 0 {
                 dtinfo2.second += 60;
                 dtinfo2.minute -= 1;
-            } else if dtinfo2.second > 60 {
+            } else if dtinfo2.second >= 60 {
                 dtinfo2.second -= 60;
                 dtinfo2.minute += 1;
             }
@@ -259,7 +280,7 @@ pub fn precise_diff<'py>(
             if dtinfo2.minute < 0 {
                 dtinfo2.minute += 60;
                 dtinfo2.hour -= 1;
-            } else if dtinfo2.minute > 60 {
+            } else if dtinfo2.minute >= 60 {
                 dtinfo2.minute -= 60;
                 dtinfo2.hour += 1;
             }
@@ -267,10 +288,12 @@ pub fn precise_diff<'py>(
             if dtinfo2.hour < 0 {
                 dtinfo2.hour += 24;
                 dtinfo2.day -= 1;
-            } else if dtinfo2.hour > 24 {
+            } else if dtinfo2.hour >= 24 {
                 dtinfo2.hour -= 24;
                 dtinfo2.day += 1;
             }
+
+            roll_day(&mut dtinfo2.year, &mut dtinfo2.month, &mut dtinfo2.day);
         }
 
         dtinfo2.total_seconds = dtinfo2.hour * SECS_PER_HOUR as i32
