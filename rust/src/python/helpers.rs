@@ -278,6 +278,10 @@ pub fn precise_diff<'py>(
             + dtinfo2.second;
     }
 
+    // The dates may have changed with the offsets
+    total_days = helpers::day_number(dtinfo2.year, dtinfo2.month as u8, dtinfo2.day as u8)
+        - helpers::day_number(dtinfo1.year, dtinfo1.month as u8, dtinfo1.day as u8);
+
     if dtinfo1 > dtinfo2 {
         sign = -1;
         (dtinfo1, dtinfo2) = (dtinfo2, dtinfo1);
@@ -311,6 +315,8 @@ pub fn precise_diff<'py>(
     if hour_diff < 0 {
         hour_diff += 24;
         day_diff -= 1;
+        // The last day is not a full one
+        total_days -= 1;
     }
 
     if day_diff < 0 {
