@@ -137,8 +137,20 @@ and install the required dependencies via `poetry <https://poetry.eustace.io>`_.
 
 .. code-block:: bash
 
-    $ git clone git@github.com:sdispater/pendulum.git
-    $ poetry install
+    $ git clone https://github.com/python-pendulum/pendulum.git
+    $ cd pendulum
+    $ make dev
+
+The ``dev`` target installs the development dependencies and runs
+``maturin develop`` to build the extension. Make sure Rust and Cargo are
+available before running it.
+
+Run ``make test`` to exercise both implementations. To run only the
+pure Python suite, use:
+
+.. code-block:: bash
+
+    $ PENDULUM_EXTENSIONS=0 poetry run pytest -q tests
 
 Localization
 ------------
