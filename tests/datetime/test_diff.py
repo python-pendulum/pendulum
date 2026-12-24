@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -107,6 +108,27 @@ def test_diff_in_days_with_timezones_whose_dates_differ():
 
     assert start.diff(end).in_days() == 1
     assert start.diff(end).in_hours() == 24
+
+
+@pytest.mark.parametrize(
+    "start_fold, end_fold, minutes",
+    [
+        # 01:50 EDT is 20 minutes before 01:10 EST, the same wall time as the other way
+        (0, 1, 20),
+        (1, 0, -20),
+    ],
+)
+def test_diff_in_a_repeated_hour_is_not_a_day(start_fold, end_fold, minutes):
+    tz = ZoneInfo("America/New_York")
+    first = datetime(2024, 11, 3, 1, 50, tzinfo=tz, fold=0)
+    second = datetime(2024, 11, 3, 1, 10, tzinfo=tz, fold=1)
+    start, end = (first, second) if start_fold == 0 else (second, first)
+
+    interval = pendulum.interval(start, end)
+
+    assert interval.in_minutes() == minutes
+    assert interval.in_days() == 0
+    assert interval.in_hours() == 0
 
 
 def test_diff_in_weeks_positive():

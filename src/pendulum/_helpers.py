@@ -4,6 +4,7 @@ import datetime
 import math
 
 from typing import TYPE_CHECKING
+from typing import Any
 from typing import NamedTuple
 from typing import cast
 
@@ -158,6 +159,24 @@ def local_time(
     return year, month, day, hour, minute, second, microseconds
 
 
+def _instants(
+    d1: datetime.datetime | datetime.date, d2: datetime.datetime | datetime.date
+) -> tuple[Any, Any]:
+    """The two values to compare, which are the instants of aware datetimes."""
+    if (
+        isinstance(d1, datetime.datetime)
+        and isinstance(d2, datetime.datetime)
+        and d1.utcoffset() is not None
+        and d2.utcoffset() is not None
+    ):
+        return (
+            d1.replace(tzinfo=None) - d1.utcoffset(),  # type: ignore[operator]
+            d2.replace(tzinfo=None) - d2.utcoffset(),  # type: ignore[operator]
+        )
+
+    return d1, d2
+
+
 def precise_diff(
     d1: datetime.datetime | datetime.date, d2: datetime.datetime | datetime.date
 ) -> PreciseDiff:
@@ -169,7 +188,11 @@ def precise_diff(
     """
     sign = 1
 
-    if d1 == d2:
+    # Datetimes with the same tzinfo are compared by their wall time, which puts
+    # the two times of a repeated hour (fold) the wrong way round
+    instant1, instant2 = _instants(d1, d2)
+
+    if instant1 == instant2:
         return PreciseDiff(0, 0, 0, 0, 0, 0, 0, 0)
 
     tzinfo1: datetime.tzinfo | None = (
@@ -186,7 +209,7 @@ def precise_diff(
             "Comparison between naive and aware datetimes is not supported"
         )
 
-    if d1 > d2:
+    if instant1 > instant2:
         d1, d2 = d2, d1
         sign = -1
 
