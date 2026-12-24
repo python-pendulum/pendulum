@@ -1,6 +1,7 @@
 """
 ko custom locale file.
 """
+
 from __future__ import annotations
 
 
@@ -8,6 +9,8 @@ translations = {
     # Relative time
     "after": "{0} 후",
     "before": "{0} 전",
+    # Ordinals
+    "ordinal": {"other": "번째"},
     # Date formats
     "date_formats": {
         "LTS": "A h시 m분 s초",
