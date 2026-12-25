@@ -91,6 +91,31 @@ def test_as_timedelta():
     assert delta.seconds == 3456
 
 
+def test_large_microseconds_precision():
+    pi = pendulum.duration(microseconds=8999999999999999)
+    assert pi.microseconds == 999999
+    assert pi.seconds == 57599
+
+    pi = pendulum.duration(microseconds=-8999999999999999)
+    assert pi.microseconds == -999999
+    assert pi.seconds == -57599
+
+
+def test_max_duration_components():
+    pi = pendulum.duration(
+        days=999999999, hours=23, minutes=59, seconds=59, microseconds=999999
+    )
+    assert pi.seconds == 86399
+    assert pi.microseconds == 999999
+
+
+def test_absolute_large_microseconds_precision():
+    pi = AbsoluteDuration(microseconds=-8999999999999999)
+    assert pi.microseconds == 999999
+    assert pi.seconds == 57599
+    assert pi.invert
+
+
 def test_float_years_and_months():
     with pytest.raises(ValueError):
         pendulum.duration(years=1.5)

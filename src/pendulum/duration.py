@@ -95,17 +95,35 @@ class Duration(timedelta):
         )
 
         # Intuitive normalization
-        total = self.total_seconds() - (years * 365 + months * 30) * SECONDS_PER_DAY
+        # The components are derived from the normalized timedelta values
+        # with integer arithmetic: going through the float returned by
+        # total_seconds() loses microsecond precision for large durations.
+        delta = timedelta(
+            days + years * 365 + months * 30,
+            seconds,
+            microseconds,
+            milliseconds,
+            minutes,
+            hours,
+            weeks,
+        )
+        total_us = (
+            delta.days * SECONDS_PER_DAY + delta.seconds
+        ) * US_PER_SECOND + delta.microseconds - (
+            years * 365 + months * 30
+        ) * SECONDS_PER_DAY * US_PER_SECOND
+        total = total_us / US_PER_SECOND
         self._total = total
 
         m = 1
-        if total < 0:
+        if total_us < 0:
             m = -1
 
-        self._microseconds = round(total % m * 1e6)
-        self._seconds = abs(int(total)) % SECONDS_PER_DAY * m
+        total_us = abs(total_us)
+        self._microseconds = total_us % US_PER_SECOND * m
+        self._seconds = total_us // US_PER_SECOND % SECONDS_PER_DAY * m
 
-        _days = abs(int(total)) // SECONDS_PER_DAY * m
+        _days = total_us // US_PER_SECOND // SECONDS_PER_DAY * m
         self._days = _days
         self._remaining_days = abs(_days) % 7 * m
         self._weeks = abs(_days) // 7 * m
@@ -502,18 +520,22 @@ class AbsoluteDuration(Duration):
             cls, days, seconds, microseconds, milliseconds, minutes, hours, weeks
         )
 
-        # We need to compute the total_seconds() value
+        # We need to compute the total value
         # on a native timedelta object
         delta = timedelta(
             days, seconds, microseconds, milliseconds, minutes, hours, weeks
         )
 
-        # Intuitive normalization
-        self._total = delta.total_seconds()
-        total = abs(self._total)
+        # Intuitive normalization, with integer arithmetic so that large
+        # durations do not lose microsecond precision through floats
+        total_us = (
+            delta.days * SECONDS_PER_DAY + delta.seconds
+        ) * US_PER_SECOND + delta.microseconds
+        self._total = total_us / US_PER_SECOND
+        total_us = abs(total_us)
 
-        self._microseconds = round(total % 1 * 1e6)
-        days, self._seconds = divmod(int(total), SECONDS_PER_DAY)
+        self._microseconds = total_us % US_PER_SECOND
+        days, self._seconds = divmod(total_us // US_PER_SECOND, SECONDS_PER_DAY)
         self._days = abs(days + years * 365 + months * 30)
         self._weeks, self._remaining_days = divmod(days, 7)
         self._months = abs(months)
