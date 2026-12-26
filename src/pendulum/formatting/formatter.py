@@ -53,7 +53,7 @@ def _ordinal_candidates(locale: Locale) -> tuple[str, ...]:
     number, so the parse pattern must accept plain digits as well.
     """
     candidates = tuple(
-        rf"\d+{o}" for o in (locale.get("custom.ordinal") or {}).values()
+        rf"\d+{re.escape(o)}" for o in (locale.get("custom.ordinal") or {}).values()
     )
 
     return (*candidates, r"\d+")

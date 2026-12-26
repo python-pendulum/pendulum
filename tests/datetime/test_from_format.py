@@ -256,6 +256,21 @@ def test_from_format_ordinal_with_partial_locale_ordinals():
     assert_datetime(parsed, 1982, 8, 1, 0, 0, 0)
 
 
+def test_from_format_ordinal_suffix_is_literal():
+    """
+    An ordinal suffix such as Norwegian Bokmål's period is a literal
+    character, not a regex wildcard.
+    """
+    d = pendulum.datetime(1982, 5, 3)
+    assert d.format("Do MMMM YYYY", locale="nb") == "3. mai 1982"
+
+    parsed = pendulum.from_format("3. mai 1982", "Do MMMM YYYY", locale="nb")
+    assert_datetime(parsed, 1982, 5, 3, 0, 0, 0)
+
+    with pytest.raises(ValueError):
+        pendulum.from_format("3x mai 1982", "Do MMMM YYYY", locale="nb")
+
+
 def test_from_format_ordinal_quarter():
     d = pendulum.from_format("2nd 1982", "Qo YYYY")
     assert_datetime(d, 1982, 4, 1, 0, 0, 0)
