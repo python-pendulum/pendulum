@@ -162,6 +162,22 @@ there are a few tokens that can be used to format an instance based on its local
 | **Month name, day of month, year, time**               | LLL           | September 4 1986 8:30 PM                   |
 | **Month name, day of month, day of week, year, time**  | LLLL          | Thursday, September 4 1986 8:30 PM         |
 
+With `LT`, the locale determines both the clock format and whether the hour
+has a leading zero. Use `HH:mm` for a two-digit, 24-hour time across locales.
+
+```python
+>>> import pendulum
+>>> dt = pendulum.datetime(2024, 6, 1, 8, 30)
+>>> dt.format('LT', locale='en')
+'8:30 AM'
+>>> dt.format('LT', locale='fr')
+'08:30'
+>>> dt.format('LT', locale='it')
+'8:30'
+>>> dt.format('HH:mm', locale='it')
+'08:30'
+```
+
 ### Escaping Characters
 
 To escape characters in format strings, you can wrap the characters in square brackets.
