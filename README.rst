@@ -118,8 +118,8 @@ a possible solution, if any:
         def value_to_string(self, obj):
             val = self.value_from_object(obj)
 
-            if isinstance(value, DateTime):
-                return value.to_datetime_string()
+            if isinstance(val, DateTime):
+                return val.to_datetime_string()
 
             return '' if val is None else val.isoformat()
 
