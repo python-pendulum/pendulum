@@ -146,6 +146,13 @@ def test_locale() -> None:
     assert dt.date().format("MMMM") == "novembre"
 
 
+def test_locale_missing_key_uses_each_calls_default() -> None:
+    locale = pendulum.locale("en")
+    assert locale.get("custom.missing", "first") == "first"
+    assert locale.get("custom.missing", "second") == "second"
+    assert locale.get("custom.missing") is None
+
+
 def test_set_locale_invalid() -> None:
     with pytest.raises(ValueError):
         pendulum.set_locale("invalid")
