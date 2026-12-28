@@ -148,6 +148,32 @@ The following tokens are currently supported:
 | **Milliseconds timestamp**     | x             | 1234567890123                              |
 
 
+### Localized weekday names
+
+The tokens `dd`, `ddd`, and `dddd` select the locale's short, abbreviated, and full
+weekday names. The number of letters in the token does not specify the length
+of the result. For example, German uses the same short and abbreviated names
+for Monday, while French adds a period only to the abbreviated name.
+
+```python
+>>> monday = pendulum.date(2024, 1, 1)
+>>> monday.format("dd ddd dddd", locale="en")
+'Mo Mon Monday'
+>>> monday.format("dd ddd dddd", locale="de")
+'Mo. Mo. Montag'
+>>> monday.format("dd ddd dddd", locale="fr")
+'lu lun. lundi'
+```
+
+When switching locales, leave punctuation that belongs to the weekday name
+to the locale. For example, `ddd. D MMMM` would produce two periods after
+the weekday in French.
+
+```python
+>>> monday.format("ddd D MMMM", locale="fr")
+'lun. 1 janvier'
+```
+
 ### Localized Formats
 
 Because preferred formatting differs based on locale,
