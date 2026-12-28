@@ -36,6 +36,19 @@ def test_pickle():
     assert dt2 == dt1
 
 
+@pytest.mark.parametrize("protocol", [3, 4, pickle.HIGHEST_PROTOCOL])
+def test_pickle_fold(protocol: int) -> None:
+    tz = pendulum.timezone("Europe/Paris")
+    value = Time(2, 30, 15, 123456, tzinfo=tz, fold=1)
+
+    restored = pickle.loads(pickle.dumps(value, protocol=protocol))
+
+    assert isinstance(restored, Time)
+    assert restored == value
+    assert restored.tzinfo == tz
+    assert restored.fold == (1 if protocol >= 4 else 0)
+
+
 def test_utcoffset(p, d):
     assert d.utcoffset() == p.utcoffset()
 
