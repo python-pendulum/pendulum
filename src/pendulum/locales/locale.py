@@ -65,11 +65,11 @@ class Locale:
             for part in parts[1:]:
                 result = result[part]
         except KeyError:
-            result = default
+            return default
 
         self._key_cache[key] = result
 
-        return self._key_cache[key]
+        return result
 
     def translation(self, key: str) -> Any:
         return self.get(f"translations.{key}")
