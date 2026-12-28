@@ -291,26 +291,6 @@ class Time(FormattableMixin, time):
             t.hour, t.minute, t.second, t.microsecond, tzinfo=t.tzinfo
         )
 
-    def __getnewargs__(self) -> tuple[Time]:
-        return (self,)
-
-    def _get_state(
-        self, protocol: SupportsIndex = 3
-    ) -> tuple[int, int, int, int, datetime.tzinfo | None]:
-        tz = self.tzinfo
-
-        return self.hour, self.minute, self.second, self.microsecond, tz
-
-    def __reduce__(
-        self,
-    ) -> tuple[type[Time], tuple[int, int, int, int, datetime.tzinfo | None]]:
-        return self.__reduce_ex__(2)
-
-    def __reduce_ex__(
-        self, protocol: SupportsIndex
-    ) -> tuple[type[Time], tuple[int, int, int, int, datetime.tzinfo | None]]:
-        return self.__class__, self._get_state(protocol)
-
 
 Time.min = Time(0, 0, 0)
 Time.max = Time(23, 59, 59, 999999)
