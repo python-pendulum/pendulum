@@ -589,7 +589,12 @@ class Formatter:
             parsed["second"] = parsed_token
         elif "S" in token:
             parsed["microsecond"] = parsed_token
-        elif token in ["d", "E"]:
+        elif token == "d":
+            if parsed_token > 6:
+                raise ValueError("Invalid date")
+
+            parsed["day_of_week"] = (parsed_token - 1) % 7
+        elif token == "E":
             parsed["day_of_week"] = parsed_token
         elif token in ["X", "x"]:
             parsed["timestamp"] = parsed_token
