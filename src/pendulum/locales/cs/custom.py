@@ -15,11 +15,11 @@ translations = {
     "ordinal": {"one": ".", "two": ".", "few": ".", "other": "."},
     # Date formats
     "date_formats": {
-        "LTS": "h:mm:ss",
-        "LT": "h:mm",
+        "LTS": "H:mm:ss",
+        "LT": "H:mm",
         "L": "DD. M. YYYY",
         "LL": "D. MMMM, YYYY",
-        "LLL": "D. MMMM, YYYY h:mm",
-        "LLLL": "dddd, D. MMMM, YYYY h:mm",
+        "LLL": "D. MMMM, YYYY H:mm",
+        "LLLL": "dddd, D. MMMM, YYYY H:mm",
     },
 }
