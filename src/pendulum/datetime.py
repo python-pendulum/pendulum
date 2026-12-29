@@ -829,7 +829,15 @@ class DateTime(datetime.datetime, Date):
         """
         Reset the time to 00:00:00.
         """
-        return self.at(0, 0, 0, 0)
+        dt = self.at(0, 0, 0, 0)
+
+        if dt.day != self.day:
+            # There is no midnight on this day, and it was resolved to the day before.
+            dt = self.__class__.create(
+                self.year, self.month, self.day, tz=self.tz, fold=1
+            )
+
+        return dt
 
     def _end_of_day(self) -> Self:
         """

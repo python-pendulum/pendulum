@@ -323,3 +323,13 @@ def test_end_of_on_date_after_transition():
     assert d.end_of("day").offset == 3600
     assert d.end_of("month").offset == 3600
     assert d.end_of("year").offset == 3600
+
+
+def test_start_of_day_when_midnight_does_not_exist():
+    # 2025-09-07 starts at 01:00 in Chile
+    d = pendulum.datetime(2025, 9, 6, tz="America/Santiago").add(days=1)
+    new = d.start_of("day")
+
+    assert_datetime(new, 2025, 9, 7, 1, 0, 0, 0)
+    assert new.offset == -3 * 3600
+    assert new.start_of("day") == new
