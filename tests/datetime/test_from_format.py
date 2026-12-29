@@ -21,7 +21,13 @@ def test_numeric_weekday_round_trip(day):
     assert pendulum.from_format(date.format(fmt), fmt) == date
 
 
-@pytest.mark.parametrize("weekday", ["7", "8", "9"])
+@pytest.mark.parametrize(("weekday", "day"), [("０", 9), ("６", 8), ("١", 3)])
+def test_unicode_numeric_weekday(weekday, day):
+    date = pendulum.datetime(2024, 6, day)
+    assert pendulum.from_format(f"2024-06-09 {weekday}", "YYYY-MM-DD d") == date
+
+
+@pytest.mark.parametrize("weekday", ["7", "8", "9", "７", "٨"])
 def test_invalid_numeric_weekday(weekday):
     with pytest.raises(ValueError):
         pendulum.from_format(weekday, "d")

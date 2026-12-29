@@ -178,7 +178,7 @@ class Formatter:
         "dddd": _MATCH_WORD,
         "ddd": _MATCH_WORD,
         "dd": _MATCH_WORD,
-        "d": r"[0-6]",
+        "d": _MATCH_1,
         "e": _MATCH_1,
         "E": _MATCH_1,
         "Do": None,
@@ -218,7 +218,7 @@ class Formatter:
         "dddd": lambda weekday: weekday,
         "ddd": lambda weekday: weekday,
         "dd": lambda weekday: weekday,
-        "d": lambda weekday: (int(weekday) - 1) % 7,
+        "d": lambda weekday: int(weekday),
         "E": lambda weekday: int(weekday) - 1,
         "HH": lambda hour: int(hour),
         "H": lambda hour: int(hour),
@@ -589,7 +589,12 @@ class Formatter:
             parsed["second"] = parsed_token
         elif "S" in token:
             parsed["microsecond"] = parsed_token
-        elif token in ["d", "E"]:
+        elif token == "d":
+            if parsed_token > 6:
+                raise ValueError("Invalid date")
+
+            parsed["day_of_week"] = (parsed_token - 1) % 7
+        elif token == "E":
             parsed["day_of_week"] = parsed_token
         elif token in ["X", "x"]:
             parsed["timestamp"] = parsed_token
