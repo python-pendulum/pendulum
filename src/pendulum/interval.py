@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import copy
-import operator
 
 from datetime import date
 from datetime import datetime
@@ -33,6 +32,25 @@ if TYPE_CHECKING:
 _T = TypeVar("_T", bound=date)
 
 
+def _is_after(left: date, right: date) -> bool:
+    # datetime compares wall times when both values share a tzinfo.
+    if (
+        isinstance(left, datetime)
+        and isinstance(right, datetime)
+        and left.tzinfo is right.tzinfo
+    ):
+        left_offset = left.utcoffset()
+        right_offset = right.utcoffset()
+        if (
+            left_offset is not None
+            and right_offset is not None
+            and left_offset != right_offset
+        ):
+            return datetime.__sub__(left, right) > left_offset - right_offset
+
+    return left > right
+
+
 class Interval(Duration, Generic[_T]):
     """
     An interval of time between two datetimes.
@@ -56,7 +74,7 @@ class Interval(Duration, Generic[_T]):
         ):
             raise TypeError("can't compare offset-naive and offset-aware datetimes")
 
-        if absolute and start > end:
+        if absolute and _is_after(start, end):
             end, start = start, end
 
         _start = start
@@ -172,7 +190,7 @@ class Interval(Duration, Generic[_T]):
                 _end = cast("_T", date(end.year, end.month, end.day))
 
         self._invert = False
-        if start > end:
+        if _is_after(start, end):
             self._invert = True
 
             if absolute:
@@ -288,16 +306,12 @@ class Interval(Duration, Generic[_T]):
         return separator.join(parts)
 
     def range(self, unit: str, amount: int = 1) -> Iterator[_T]:
-        method = "add"
-        op = operator.le
-        if not self._absolute and self.invert:
-            method = "subtract"
-            op = operator.ge
-
+        inverted = not self._absolute and self.invert
+        method = "subtract" if inverted else "add"
         start, end = self.start, self.end
 
         i = amount
-        while op(start, end):
+        while not (_is_after(end, start) if inverted else _is_after(start, end)):
             yield start
 
             start = getattr(self.start, method)(**{unit: i})
@@ -314,7 +328,7 @@ class Interval(Duration, Generic[_T]):
         return self.range("days")
 
     def __contains__(self, item: _T) -> bool:
-        return self.start <= item <= self.end
+        return not (_is_after(self.start, item) or _is_after(item, self.end))
 
     def __add__(self, other: timedelta) -> Duration:  # type: ignore[override]
         return self.as_duration().__add__(other)

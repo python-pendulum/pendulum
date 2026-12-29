@@ -105,6 +105,20 @@ def test_range_with_dst():
     assert_datetime(r[-1], 2016, 10, 21, 0, 0, 0)
 
 
+def test_range_ends_in_repeated_hour():
+    dt1 = pendulum.datetime(2024, 11, 3, 0, 45, tz="America/New_York")
+    dt2 = pendulum.datetime(2024, 11, 3, 1, 15, tz="America/New_York", fold=1)
+
+    p = pendulum.interval(dt1, dt2)
+    r = list(p.range("hours"))
+
+    assert [dt.isoformat() for dt in r] == [
+        "2024-11-03T00:45:00-04:00",
+        "2024-11-03T01:45:00-04:00",
+    ]
+    assert r[-1] in p
+
+
 def test_range_amount():
     dt1 = pendulum.datetime(2016, 10, 14, tz="America/Sao_Paulo")
     dt2 = dt1.add(weeks=1)
