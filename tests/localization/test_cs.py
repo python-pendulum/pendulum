@@ -108,3 +108,14 @@ def test_format():
     assert d.format("LL", locale=locale) == "29. srpna, 2016"
     assert d.format("LLL", locale=locale) == "29. srpna, 2016 7:03"
     assert d.format("LLLL", locale=locale) == "pondělí, 29. srpna, 2016 7:03"
+
+
+def test_time_formats_use_24_hour_clock():
+    evening = pendulum.datetime(2016, 8, 29, 19, 3, 6)
+    assert evening.format("LT", locale=locale) == "19:03"
+    assert evening.format("LTS", locale=locale) == "19:03:06"
+    assert evening.format("LLL", locale=locale) == "29. srpna, 2016 19:03"
+    assert evening.format("LLLL", locale=locale) == "pondělí, 29. srpna, 2016 19:03"
+
+    midnight = pendulum.datetime(2016, 8, 29)
+    assert midnight.format("LT", locale=locale) == "0:00"
