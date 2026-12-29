@@ -35,6 +35,8 @@ except ImportError:
         ("0004-W10-5", date(4, 3, 5)),
         ("0416W346", date(416, 8, 27)),
         ("0416-W34", date(416, 8, 22)),
+        # Four-digit input year whose ISO week starts in the previous year
+        ("1000-W01-1", date(999, 12, 30)),
         # Time
         ("12:34", time(12, 34, 0)),
         ("12:34:56", time(12, 34, 56)),
