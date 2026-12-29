@@ -133,9 +133,13 @@ translations = {{}}
             ]
             data["units"] = {}
             for unit in units:
-                pattern = patterns[f"duration-{unit}"]["long"]
-                if "per" in pattern:
-                    del pattern["per"]
+                widths = patterns[f"duration-{unit}"]
+                # Babel leaves out the "long" forms that are the same as the
+                # "short" ones, so use these for whatever is missing.
+                pattern = dict(widths.get("long", {}))
+                for form, text in widths["short"].items():
+                    pattern.setdefault(form, text)
+                pattern.pop("per", None)
 
                 data["units"][unit] = pattern
 
