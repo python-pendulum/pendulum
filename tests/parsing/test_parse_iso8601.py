@@ -214,3 +214,20 @@ def test_parse_iso8601_duration_invalid():
     # Must include at least one element
     with pytest.raises(ValueError):
         parse_iso8601("P")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2016-10-06T12:34:56+24:00",
+        "2016-10-06T12:34:56-24:00",
+        "2016-10-06T12:34:56+99:99",
+        "2016-10-06T12:34:56-99:99",
+        "2016-10-06T12:34:56+12:99",
+        "2016-10-06T12:34:56+23:60",
+        "12:34:56+99:99",
+    ],
+)
+def test_parse_iso8601_rejects_out_of_range_timezone_offsets(text):
+    with pytest.raises(ValueError):
+        parse_iso8601(text)

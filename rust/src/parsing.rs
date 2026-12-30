@@ -580,9 +580,12 @@ impl<'a> Parser<'a> {
                 // Optional minute
                 self.parse_integer(2, "timezone minute")? as i32
             };
+            if tzminute >= 60 {
+                return Err(self.parse_error("Invalid timezone offset".to_string()));
+            }
             tzminute += tzhour * 60;
             tzminute *= tzsign;
-            if tzminute > 24 * 60 {
+            if tzminute.abs() >= 24 * 60 {
                 return Err(self.parse_error("Timezone offset is too large".to_string()));
             }
             datetime.offset = Some(tzminute * 60);

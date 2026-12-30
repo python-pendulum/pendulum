@@ -248,6 +248,9 @@ def parse_iso8601(
             else:
                 off_hour, off_minute = tz.split(":")
 
+            if int(off_minute) >= 60:
+                raise ParserError("Invalid ISO 8601 timezone offset")
+
             offset = ((int(off_hour) * 60) + int(off_minute)) * 60
 
             if negative:

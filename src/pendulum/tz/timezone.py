@@ -198,6 +198,16 @@ class Timezone(zoneinfo.ZoneInfo, PendulumTimezone):
 
 class FixedTimezone(_datetime.tzinfo, PendulumTimezone):
     def __init__(self, offset: int, name: str | None = None) -> None:
+        # The tzinfo contract requires utcoffset() to return a timedelta
+        # strictly between -24 hours and +24 hours; anything outside that
+        # range makes stdlib operations such as isoformat() and
+        # astimezone() raise ValueError on the resulting datetime.
+        if not -86400 < offset < 86400:
+            raise ValueError(
+                "offset must be strictly between -86400 and 86400 seconds, "
+                f"not {offset}"
+            )
+
         sign = "-" if offset < 0 else "+"
 
         minutes = offset / 60
