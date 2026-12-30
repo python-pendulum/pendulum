@@ -220,3 +220,25 @@ def test_from_format_2_digit_year():
 
     d = pendulum.from_format("99", "YY")
     assert d.year == 1999
+
+
+@pytest.mark.parametrize(
+    "text,fmt",
+    [
+        ("1975-05-21T22:32:11+99:99", "YYYY-MM-DD[T]HH:mm:ssZ"),
+        ("1975-05-21T22:32:11-99:99", "YYYY-MM-DD[T]HH:mm:ssZ"),
+        ("1975-05-21T22:32:11+24:00", "YYYY-MM-DD[T]HH:mm:ssZ"),
+        ("1975-05-21T22:32:11+12:99", "YYYY-MM-DD[T]HH:mm:ssZ"),
+        ("1975-05-21T22:32:11+9999", "YYYY-MM-DD[T]HH:mm:ssZZ"),
+        ("1975-05-21T22:32:11+2360", "YYYY-MM-DD[T]HH:mm:ssZZ"),
+    ],
+)
+def test_from_format_rejects_out_of_range_timezone_offsets(text, fmt):
+    with pytest.raises(ValueError):
+        pendulum.from_format(text, fmt)
+
+
+def test_from_format_accepts_z_literal_as_utc_offset():
+    d = pendulum.from_format("1975-05-21T22:32:11Z", "YYYY-MM-DD[T]HH:mm:ssZ")
+    assert_datetime(d, 1975, 5, 21, 22, 32, 11)
+    assert d.utcoffset().total_seconds() == 0
