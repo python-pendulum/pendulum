@@ -503,3 +503,19 @@ def test_from_file_without_a_key_can_be_pickled():
     assert dt.utcoffset() == timedelta(hours=2)  # CEST, matches Europe/Paris in July
     dt = datetime(2024, 1, 1, 12, tzinfo=unpickled)
     assert dt.utcoffset() == timedelta(hours=1)  # CET, matches Europe/Paris in January
+
+
+@pytest.mark.parametrize("offset", [86400, -86400, 90000, -90000, 362340, -362340])
+def test_fixed_timezone_rejects_offsets_of_a_day_or_more(offset):
+    # utcoffset() must be strictly between -24h and +24h, otherwise
+    # stdlib operations on the resulting datetime raise ValueError.
+    with pytest.raises(ValueError, match="offset must be strictly between"):
+        FixedTimezone(offset)
+
+    with pytest.raises(ValueError, match="offset must be strictly between"):
+        fixed_timezone(offset)
+
+
+@pytest.mark.parametrize("offset", [86399, -86399, 50400, -43200, 0])
+def test_fixed_timezone_accepts_offsets_below_a_day(offset):
+    assert FixedTimezone(offset).utcoffset(None).total_seconds() == offset
