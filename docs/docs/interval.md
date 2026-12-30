@@ -138,6 +138,19 @@ If you want to iterate over a interval, you can use the `range()` method:
     Supported units for `range()` are: `years`, `months`, `weeks`,
     `days`, `hours`, `minutes`, `seconds` and `microseconds`
 
+To count weekdays, filter the dates from `range('days')`. There is no
+`Interval.in_weekdays()` method. Python's `isoweekday()` numbers the days
+from Monday (1) to Sunday (7).
+
+```python
+>>> sum(1 for dt in interval.range('days') if dt.isoweekday() <= 5)
+6
+```
+
+In the example above, January 3–7 and January 10 are weekdays. The last
+day counts because the daily steps reach the end of the interval exactly.
+This calculation includes holidays that fall on weekdays.
+
 You can pass an amount for the passed unit to control the length of the gap:
 
 ```python
