@@ -594,23 +594,29 @@ class Formatter:
         elif token in ["X", "x"]:
             parsed["timestamp"] = parsed_token
         elif token in ["ZZ", "Z"]:
-            negative = bool(value.startswith("-"))
-            tz = value[1:]
-            if ":" not in tz:
-                if len(tz) == 2:
-                    tz = f"{tz}00"
-
-                off_hour = tz[0:2]
-                off_minute = tz[2:4]
+            if value in ("Z", "z"):
+                parsed["tz"] = pendulum.timezone(0)
             else:
-                off_hour, off_minute = tz.split(":")
+                negative = bool(value.startswith("-"))
+                tz = value[1:]
+                if ":" not in tz:
+                    if len(tz) == 2:
+                        tz = f"{tz}00"
 
-            offset = ((int(off_hour) * 60) + int(off_minute)) * 60
+                    off_hour = tz[0:2]
+                    off_minute = tz[2:4]
+                else:
+                    off_hour, off_minute = tz.split(":")
 
-            if negative:
-                offset = -1 * offset
+                if int(off_minute) >= 60:
+                    raise ValueError("Invalid date")
 
-            parsed["tz"] = pendulum.timezone(offset)
+                offset = ((int(off_hour) * 60) + int(off_minute)) * 60
+
+                if negative:
+                    offset = -1 * offset
+
+                parsed["tz"] = pendulum.timezone(offset)
         elif token == "z":
             # Full timezone
             if value not in pendulum.timezones():
