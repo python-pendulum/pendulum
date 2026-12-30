@@ -498,8 +498,16 @@ class AbsoluteDuration(Duration):
         if not isinstance(years, int) or not isinstance(months, int):
             raise ValueError("Float year and months are not supported")
 
+        calendar_days = years * 365 + months * 30
         self = timedelta.__new__(
-            cls, days, seconds, microseconds, milliseconds, minutes, hours, weeks
+            cls,
+            days + calendar_days,
+            seconds,
+            microseconds,
+            milliseconds,
+            minutes,
+            hours,
+            weeks,
         )
 
         # We need to compute the total_seconds() value
@@ -509,8 +517,8 @@ class AbsoluteDuration(Duration):
         )
 
         # Intuitive normalization
-        self._total = delta.total_seconds()
-        total = abs(self._total)
+        self._total = delta.total_seconds() + calendar_days * SECONDS_PER_DAY
+        total = abs(delta.total_seconds())
 
         self._microseconds = round(total % 1 * 1e6)
         days, self._seconds = divmod(int(total), SECONDS_PER_DAY)
