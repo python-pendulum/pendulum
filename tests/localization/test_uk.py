@@ -102,9 +102,7 @@ def diff_for_humans():
 
 def test_format():
     d = pendulum.datetime(2026, 4, 3, 1, 2, 5, 123456)
-    assert (
-        d.format("dddd", locale=locale) == "пʼятницю"
-    )  # Suboptimal, should be п'ятниця, but clock defines it like that.
+    assert d.format("dddd", locale=locale) == "пʼятниця"
     assert d.format("ddd", locale=locale) == "пт"
     assert d.format("MMMM", locale=locale) == "квітня"
     assert d.format("MMM", locale=locale) == "квіт."
@@ -118,6 +116,24 @@ def test_format():
     assert d.format("L", locale=locale) == "03.04.2026"
     assert d.format("LL", locale=locale) == "3 квітня 2026"
     assert d.format("LLL", locale=locale) == "3 квітня 2026, 01:02"
-    assert (
-        d.format("LLLL", locale=locale) == "пт, 3 квітня 2026, 01:02"
-    )  # See note about dddd above.
+    assert d.format("LLLL", locale=locale) == "пт, 3 квітня 2026, 01:02"
+
+
+def test_weekday_names():
+    monday = pendulum.datetime(2026, 3, 30)
+    names = [
+        "понеділок",
+        "вівторок",
+        "середа",
+        "четвер",
+        "пʼятниця",
+        "субота",
+        "неділя",
+    ]
+
+    for days, name in enumerate(names):
+        d = monday.add(days=days)
+        text = d.format("dddd, D MMMM YYYY", locale=locale)
+
+        assert text.startswith(f"{name}, ")
+        assert pendulum.from_format(text, "dddd, D MMMM YYYY", locale=locale) == d
