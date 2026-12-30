@@ -1,4 +1,5 @@
 #![allow(clippy::useless_conversion)]
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDelta, PyDict, PyTzInfo};
 
@@ -13,8 +14,16 @@ pub struct FixedTimezone {
 impl FixedTimezone {
     #[new]
     #[pyo3(signature = (offset, name=None))]
-    pub fn new(offset: i32, name: Option<String>) -> Self {
-        Self { offset, name }
+    pub fn new(offset: i32, name: Option<String>) -> PyResult<Self> {
+        // Mirror the Python FixedTimezone: utcoffset() must be strictly
+        // between -24 hours and +24 hours.
+        if !(-86400 < offset && offset < 86400) {
+            return Err(PyValueError::new_err(format!(
+                "offset must be strictly between -86400 and 86400 seconds, not {offset}"
+            )));
+        }
+
+        Ok(Self { offset, name })
     }
 
     fn utcoffset<'p>(
