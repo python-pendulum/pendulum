@@ -28,7 +28,7 @@ pub fn parse_iso8601(py: Python, input: &str) -> PyResult<Py<PyAny>> {
                             datetime.second as u8,
                             datetime.microsecond,
                             Some(
-                                Py::new(py, FixedTimezone::new(offset, datetime.tzname))?
+                                Py::new(py, FixedTimezone::new(offset, datetime.tzname)?)?
                                     .into_any()
                                     .cast_bound(py)?,
                             ),
@@ -71,7 +71,7 @@ pub fn parse_iso8601(py: Python, input: &str) -> PyResult<Py<PyAny>> {
                             datetime.second as u8,
                             datetime.microsecond,
                             Some(
-                                Py::new(py, FixedTimezone::new(offset, datetime.tzname))?
+                                Py::new(py, FixedTimezone::new(offset, datetime.tzname)?)?
                                     .into_any()
                                     .cast_bound(py)?,
                             ),
