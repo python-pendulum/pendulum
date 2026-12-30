@@ -74,6 +74,31 @@ def test_absolute_interval():
     assert pi.invert
 
 
+def test_absolute_duration_years_and_months():
+    pi = AbsoluteDuration(years=1)
+    assert pi.years == 1
+    assert pi.days == 365
+    assert pi.total_seconds() == 365 * 24 * 60 * 60
+    assert pi.in_days() == 365
+    assert pi.as_timedelta() == timedelta(days=365)
+    assert pi != pendulum.duration()
+
+    pi = AbsoluteDuration(years=1, months=2, days=3)
+    assert pi.days == 428
+    assert pi.total_seconds() == 428 * 24 * 60 * 60
+    assert pi.in_days() == 428
+
+    pi = AbsoluteDuration(years=-1)
+    assert pi.years == 1
+    assert pi.total_seconds() == 365 * 24 * 60 * 60
+    assert pi.invert
+
+    pi = AbsoluteDuration(years=-1, days=3)
+    assert pi.days == -362
+    assert pi.total_seconds() == 362 * 24 * 60 * 60
+    assert pi.invert
+
+
 def test_invert():
     pi = pendulum.duration(days=1177, seconds=7284, microseconds=1000000)
     assert not pi.invert
