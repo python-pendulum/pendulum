@@ -2,7 +2,7 @@ use core::str;
 use std::{fmt, str::CharIndices};
 
 use crate::{
-    constants::MONTHS_OFFSETS,
+    constants::{MONTHS_OFFSETS, SECS_PER_DAY, SECS_PER_HOUR, SECS_PER_MIN},
     helpers::{days_in_year, is_leap, is_long_year, week_day},
 };
 
@@ -80,6 +80,32 @@ impl ParsedDuration {
             seconds: 0,
             microseconds: 0,
         }
+    }
+
+    fn add_fraction(&mut self, digits: &str, unit_seconds: u32) {
+        // Multiply from right to left, keeping one extra decimal place so
+        // that we round only once, even for fractions longer than a u64.
+        let scale = u64::from(unit_seconds) * 1_000_000;
+        let mut tenths = 0;
+        for digit in digits.bytes().rev() {
+            tenths = u64::from(digit - b'0') * scale + tenths / 10;
+        }
+        let mut micros = (tenths + 5) / 10;
+
+        // Only fill units smaller than the one carrying the fraction.
+        for (field, seconds) in [
+            (&mut self.days, SECS_PER_DAY),
+            (&mut self.hours, SECS_PER_HOUR),
+            (&mut self.minutes, SECS_PER_MIN),
+            (&mut self.seconds, 1),
+        ] {
+            if seconds < unit_seconds {
+                let divisor = u64::from(seconds) * 1_000_000;
+                *field += (micros / divisor) as u32;
+                micros %= divisor;
+            }
+        }
+        self.microseconds += micros as u32;
     }
 }
 
@@ -635,18 +661,7 @@ impl<'a> Parser<'a> {
                                 duration.hours += value;
 
                                 if let Some(fraction) = op_fraction {
-                                    let extra_minutes = fraction * 60_f64;
-                                    let extra_full_minutes: f64 = extra_minutes.trunc();
-                                    duration.minutes += extra_full_minutes as u32;
-                                    let extra_seconds =
-                                        ((extra_minutes - extra_full_minutes) * 60.0).round();
-                                    let extra_full_seconds = extra_seconds.trunc();
-                                    duration.seconds += extra_full_seconds as u32;
-                                    let micro_extra = ((extra_seconds - extra_full_seconds)
-                                        * 1_000_000.0)
-                                        .round()
-                                        as u32;
-                                    duration.microseconds += micro_extra;
+                                    duration.add_fraction(fraction, SECS_PER_HOUR);
                                 }
                             }
                             'M' => {
@@ -659,22 +674,14 @@ impl<'a> Parser<'a> {
                                 duration.minutes += value;
 
                                 if let Some(fraction) = op_fraction {
-                                    let extra_seconds = fraction * 60_f64;
-                                    let extra_full_seconds = extra_seconds.trunc();
-                                    duration.seconds += extra_full_seconds as u32;
-                                    let micro_extra = ((extra_seconds - extra_full_seconds)
-                                        * 1_000_000.0)
-                                        .round()
-                                        as u32;
-                                    duration.microseconds += micro_extra;
+                                    duration.add_fraction(fraction, SECS_PER_MIN);
                                 }
                             }
                             'S' => {
                                 duration.seconds = value;
 
                                 if let Some(fraction) = op_fraction {
-                                    duration.microseconds +=
-                                        (fraction * 1_000_000.0).round() as u32;
+                                    duration.add_fraction(fraction, 1);
                                 }
                             }
                             _ => {
@@ -727,25 +734,7 @@ impl<'a> Parser<'a> {
                                 duration.weeks = value;
 
                                 if let Some(fraction) = op_fraction {
-                                    let extra_days = fraction * 7_f64;
-                                    let extra_full_days = extra_days.trunc();
-                                    duration.days += extra_full_days as u32;
-                                    let extra_hours = (extra_days - extra_full_days) * 24.0;
-                                    let extra_full_hours = extra_hours.trunc();
-                                    duration.hours += extra_full_hours as u32;
-                                    let extra_minutes =
-                                        ((extra_hours - extra_full_hours) * 60.0).round();
-                                    let extra_full_minutes: f64 = extra_minutes.trunc();
-                                    duration.minutes += extra_full_minutes as u32;
-                                    let extra_seconds =
-                                        ((extra_minutes - extra_full_minutes) * 60.0).round();
-                                    let extra_full_seconds = extra_seconds.trunc();
-                                    duration.seconds += extra_full_seconds as u32;
-                                    let micro_extra = ((extra_seconds - extra_full_seconds)
-                                        * 1_000_000.0)
-                                        .round()
-                                        as u32;
-                                    duration.microseconds += micro_extra;
+                                    duration.add_fraction(fraction, 7 * SECS_PER_DAY);
                                 }
                             }
                             'D' => {
@@ -757,22 +746,7 @@ impl<'a> Parser<'a> {
 
                                 duration.days += value;
                                 if let Some(fraction) = op_fraction {
-                                    let extra_hours = fraction * 24.0;
-                                    let extra_full_hours = extra_hours.trunc();
-                                    duration.hours += extra_full_hours as u32;
-                                    let extra_minutes =
-                                        ((extra_hours - extra_full_hours) * 60.0).round();
-                                    let extra_full_minutes: f64 = extra_minutes.trunc();
-                                    duration.minutes += extra_full_minutes as u32;
-                                    let extra_seconds =
-                                        ((extra_minutes - extra_full_minutes) * 60.0).round();
-                                    let extra_full_seconds = extra_seconds.trunc();
-                                    duration.seconds += extra_full_seconds as u32;
-                                    let micro_extra = ((extra_seconds - extra_full_seconds)
-                                        * 1_000_000.0)
-                                        .round()
-                                        as u32;
-                                    duration.microseconds += micro_extra;
+                                    duration.add_fraction(fraction, SECS_PER_DAY);
                                 }
                             }
                             _ => {
@@ -796,19 +770,12 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    fn parse_duration_number_frac(&mut self) -> Result<(u32, Option<f64>), ParseError> {
+    fn parse_duration_number_frac(&mut self) -> Result<(u32, Option<&'a str>), ParseError> {
         let value = self.parse_duration_number()?;
         let fraction = matches!(self.current, '.' | ',').then(|| {
-            let mut decimal = 0_f64;
-            let mut denominator = 1_f64;
-
-            while let Some(digit) = self.inc().and_then(|ch| ch.to_digit(10)) {
-                decimal *= 10.0;
-                decimal += f64::from(digit);
-                denominator *= 10.0;
-            }
-
-            decimal / denominator
+            let start = self.idx + 1;
+            while self.inc().is_some_and(|ch| ch.is_ascii_digit()) {}
+            &self.src[start..self.idx]
         });
 
         Ok((value, fraction))

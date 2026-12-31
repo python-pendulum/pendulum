@@ -210,6 +210,32 @@ def test_parse_iso8601_duration(
     ) == expected
 
 
+@pytest.mark.parametrize(
+    ["text", "expected"],
+    [
+        ("P1.001W", (1, 0, 0, 10, 4, 800_000)),
+        ("P2,0001D", (0, 2, 0, 0, 8, 640_000)),
+        ("PT3.001H", (0, 0, 3, 0, 3, 600_000)),
+        ("PT1.682729925M", (0, 0, 0, 1, 40, 963_796)),
+        ("PT0.123456499999999999999999999999999S", (0, 0, 0, 0, 0, 123_456)),
+    ],
+)
+def test_rust_duration_fraction_precision(
+    text: str, expected: tuple[int, int, int, int, int, int]
+) -> None:
+    parser = pytest.importorskip("pendulum._pendulum")
+    parsed = parser.parse_iso8601(text)
+
+    assert (
+        parsed.weeks,
+        parsed.remaining_days,
+        parsed.hours,
+        parsed.minutes,
+        parsed.remaining_seconds,
+        parsed.microseconds,
+    ) == expected
+
+
 def test_parse_iso8601_duration_invalid():
     # Must include at least one element
     with pytest.raises(ValueError):
