@@ -87,6 +87,8 @@ def test_from_format_with_invalid_padded_day():
         ("12-02-1999 2:45:10", "DD-MM-YYYY h:m:s", "1999-02-12T02:45:10+00:00", None),
         ("12-02-1999 12:45:10", "DD-MM-YYYY h:m:s", "1999-02-12T12:45:10+00:00", None),
         ("12:00:00", "HH:mm:ss", "2015-11-12T12:00:00+00:00", None),
+        ("12 AM", "H A", "2015-11-12T00:00:00+00:00", None),
+        ("12 PM", "H A", "2015-11-12T12:00:00+00:00", None),
         ("12:30:00", "HH:mm:ss", "2015-11-12T12:30:00+00:00", None),
         ("00:00:00", "HH:mm:ss", "2015-11-12T00:00:00+00:00", None),
         ("00:30:00 1", "HH:mm:ss S", "2015-11-12T00:30:00.100000+00:00", None),
@@ -179,6 +181,9 @@ def test_from_format_with_locale(text, fmt, expected):
     [
         ("23:00", "hh:mm", "en"),
         ("23:00 am", "HH:mm a", "en"),
+        ("13 PM", "H A", "en"),
+        ("13:00 am", "HH:mm a", "en"),
+        ("13:00:00 PM", "HH:mm:ss A", "en"),
         ("invalid", "dddd", "en"),
         ("invalid", "ddd", "en"),
         ("invalid", "dd", "en"),

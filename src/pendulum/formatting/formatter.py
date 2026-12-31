@@ -499,24 +499,14 @@ class Formatter:
 
         # Meridiem
         if parsed["meridiem"] is not None:
-            # If the time is greater than 13:00:00
-            # This is not valid
-            if validated["hour"] is None:
+            hour = cast("int | None", validated["hour"])
+            if hour is None:
                 raise ValueError("Invalid Date")
 
-            t = (
-                validated["hour"],
-                validated["minute"],
-                validated["second"],
-                validated["microsecond"],
-            )
-            if t >= (13, 0, 0, 0):
+            if hour > 12:
                 raise ValueError("Invalid date")
 
-            pm = parsed["meridiem"] == "pm"
-            validated["hour"] %= 12  # type: ignore[operator]
-            if pm:
-                validated["hour"] += 12  # type: ignore[operator]
+            validated["hour"] = hour % 12 + (12 if parsed["meridiem"] == "pm" else 0)
 
         if validated["month"] is None:
             if parsed["year"] is not None:
