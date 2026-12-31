@@ -67,3 +67,11 @@ def diff_for_humans():
 
     assert d.diff_for_humans(d2, True, locale=locale) == "beberapa detik"
     assert d2.diff_for_humans(d.add(seconds=1), True, locale=locale) == "beberapa detik"
+
+
+def test_format() -> None:
+    d = pendulum.datetime(2016, 8, 1, 7, 3)
+
+    assert d.format("LL", locale=locale) == "1 Agustus 2016"
+    assert d.format("LLL", locale=locale) == "1 Agustus 2016 07:03"
+    assert d.format("LLLL", locale=locale) == "Senin, 01 Agustus 2016 07:03"
