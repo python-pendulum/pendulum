@@ -84,3 +84,11 @@ def test_format():
     assert d.format("Do", locale=locale) == "28°"
     d = pendulum.datetime(2019, 1, 1, 7, 3, 6, 123456)
     assert d.format("Do", locale=locale) == "1°"
+
+
+def test_ordinal_days_round_trip() -> None:
+    for day in range(1, 32):
+        date = pendulum.datetime(2024, 1, day)
+        formatted = date.format("YYYY-MM-Do", locale=locale)
+        assert formatted == f"2024-01-{day}°"
+        assert pendulum.from_format(formatted, "YYYY-MM-Do", locale=locale) == date
