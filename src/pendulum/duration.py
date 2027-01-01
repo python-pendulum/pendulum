@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from functools import partial
 from typing import TYPE_CHECKING
 from typing import cast
 from typing import overload
@@ -457,6 +458,20 @@ class Duration(timedelta):
             return q, self.__class__(0, 0, r)
 
         return NotImplemented
+
+    def __reduce__(self) -> tuple[partial[Self], tuple[()]]:
+        # timedelta's pickling only keeps days and seconds, which loses years and months
+        return partial(
+            self.__class__,
+            days=self.remaining_days,
+            seconds=self.remaining_seconds,
+            microseconds=self.microseconds,
+            minutes=self.minutes,
+            hours=self.hours,
+            years=self.years,
+            months=self.months,
+            weeks=self.weeks,
+        ), ()
 
     def __deepcopy__(self, _: dict[int, Self]) -> Self:
         return self.__class__(
