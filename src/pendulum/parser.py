@@ -74,8 +74,15 @@ def _parse(
         if parsed.duration is not None:
             duration = parsed.duration
 
+            def to_datetime(value: datetime.date) -> DateTime:
+                # a date has no time, but adding the duration may need one
+                if not isinstance(value, datetime.datetime):
+                    value = datetime.datetime(value.year, value.month, value.day)
+
+                return pendulum.instance(value, tz=options.get("tz", UTC))
+
             if parsed.start is not None:
-                dt = pendulum.instance(parsed.start, tz=options.get("tz", UTC))
+                dt = to_datetime(parsed.start)
 
                 return pendulum.interval(
                     dt,
@@ -91,9 +98,7 @@ def _parse(
                     ),
                 )
 
-            dt = pendulum.instance(
-                t.cast("datetime.datetime", parsed.end), tz=options.get("tz", UTC)
-            )
+            dt = to_datetime(t.cast("datetime.datetime", parsed.end))
 
             return pendulum.interval(
                 dt.subtract(
