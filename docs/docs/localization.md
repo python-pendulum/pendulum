@@ -9,6 +9,9 @@ Localization occurs when using the `format()` method which accepts a `locale` ke
 >>> dt.format('dddd DD MMMM YYYY', locale='de')
 'Mittwoch 21 Mai 1975'
 
+>>> dt.format('dddd, LL', locale='vi')
+'Thứ Tư, 21 tháng 5 năm 1975'
+
 >>> dt.format('dddd DD MMMM YYYY')
 'Wednesday 21 May 1975'
 ```
