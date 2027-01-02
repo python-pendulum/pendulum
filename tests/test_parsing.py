@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 import pendulum
 
 from tests.conftest import assert_date
@@ -147,3 +149,11 @@ def test_parse_with_utc_timezone() -> None:
     dt = pendulum.parse("2020-02-05T20:05:37.364951Z")
 
     assert dt.to_iso8601_string() == "2020-02-05T20:05:37.364951Z"
+
+
+@pytest.mark.parametrize("text", ["2027-02-01/P1D", "P1D/2027-02-02"])
+def test_parse_interval_with_date_and_duration(text) -> None:
+    interval = pendulum.parse(text)
+
+    assert interval.start == pendulum.datetime(2027, 2, 1)
+    assert interval.end == pendulum.datetime(2027, 2, 2)
