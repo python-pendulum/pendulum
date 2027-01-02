@@ -38,3 +38,11 @@ def test_deepcopy(duration, expected) -> None:
 
     assert copied_duration == duration
     assert_duration(copied_duration, **expected)
+
+
+def test_abs_returns_a_duration() -> None:
+    it = abs(pendulum.duration(days=-1, hours=-2))
+
+    assert isinstance(it, pendulum.Duration)
+    assert (it.days, it.hours) == (1, 2)
+    assert abs(it) == it

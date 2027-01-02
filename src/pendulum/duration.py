@@ -343,6 +343,9 @@ class Duration(timedelta):
 
         return NotImplemented
 
+    def __abs__(self) -> Self:
+        return -self if self.total_seconds() < 0 else self
+
     def __neg__(self) -> Self:
         return self.__class__(
             years=-self._years,
